@@ -79,6 +79,15 @@ input[type=range]{accent-color:#ff4f96}
 /* Hébreu : de droite à gauche, sans italique (rend mal sur les lettres hébraïques) */
 html[dir=rtl] h1,html[dir=rtl] .section-title,html[dir=rtl] .quote,html[dir=rtl] .message,html[dir=rtl] .ob h2,html[dir=rtl] .ph-item p,html[dir=rtl] body.payday .unit{font-style:normal}
 html[dir=rtl] .ph-item p,html[dir=rtl] .quote{unicode-bidi:plaintext}
+/* Roue de la fortune */
+.wheel-wrap{position:relative;width:min(290px,78vw);aspect-ratio:1;margin:6px auto 16px}
+#wheelCv{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 24px #0009)}
+.wheel-pointer{position:absolute;top:-8px;left:50%;width:34px;height:42px;margin-left:-17px;z-index:2;transform-origin:50% 20%;
+  background:linear-gradient(180deg,#fff1b8,#ffc857 55%,#c8901a);clip-path:polygon(50% 100%,0 0,100% 0);filter:drop-shadow(0 3px 4px #0008);transition:transform .08s}
+.wheel-pointer.tick{transform:rotate(-14deg)}
+.wheel-hub{position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(1.2rem,6vw,1.8rem);background:radial-gradient(circle at 35% 30%,#fff1b8,#ffc857 45%,#b8860b);box-shadow:0 0 0 4px #7a1238,0 4px 14px #000a}
+#spin:disabled{opacity:.6}
 /* Phrases entre amis */
 textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304e;background:#190914;color:var(--txt);font:inherit;resize:vertical}
 .ph-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -195,7 +204,11 @@ main{transition:opacity .6s}
   </div>
   <div class="card center">
     <h2 class="section-title">🎡 La roue de la fortune</h2>
-    <div class="wheel">🎁 💎 🍀 💸</div>
+    <div class="wheel-wrap" id="wheelWrap">
+      <div class="wheel-pointer" id="wheelPointer"></div>
+      <canvas id="wheelCv" width="600" height="600" aria-hidden="true"></canvas>
+      <div class="wheel-hub">💸</div>
+    </div>
     <button class="primary" id="spin">Tourner la roue !</button>
     <p class="result" id="wheelResult" aria-live="polite"></p>
   </div>
@@ -344,7 +357,38 @@ function setSurvival(v){$('survivalBar').style.width=v+'%';let t=v<20?['💀',tr
 $('survival').addEventListener('input',e=>setSurvival(+e.target.value));setSurvival(50);
 $('tease').onclick=()=>{if(document.body.classList.contains('payday')){$('mainMessage').textContent=pick(paydayLines);unlockFxAudio().then(()=>{champagneFx();balloonsFx();confettiFx(260,1500);fireworks(4500);feteFx(4500)})}else $('mainMessage').textContent=pick(msgs())};
 function newExcuse(){$('excuse').textContent=Q(excuses[Math.floor(Math.random()*excuses.length)])}$('newExcuse').onclick=newExcuse;
-$('spin').onclick=()=>{$('wheelResult').textContent=prizes[Math.floor(Math.random()*prizes.length)]};
+// --- Roue de la fortune animée
+const WCOL=['#ff4f96','#7a1238','#ffc857','#5b2a8a','#ff8a3d','#1f6f5c','#d61658','#2f5fa8'];
+let wAng=0,wSpinning=false,wLastSeg=-1,wLights=0;
+function wheelTick(){if(soundOk())sfx.tick(actx.currentTime+.005)}
+function wheelDing(){if(soundOk())sfx.ding(actx.currentTime+.01)}
+function drawWheel(win=-1){const c=$('wheelCv');if(!c)return;const x=c.getContext('2d'),W=c.width,R=W/2,n=prizes.length,seg=2*Math.PI/n;
+  x.clearRect(0,0,W,W);x.save();x.translate(R,R);
+  // jante dorée + lumières
+  x.beginPath();x.arc(0,0,R-4,0,2*Math.PI);const rim=x.createRadialGradient(0,0,R*.8,0,0,R);rim.addColorStop(0,'#b8860b');rim.addColorStop(.5,'#ffe08a');rim.addColorStop(1,'#8a5a0b');x.fillStyle=rim;x.fill();
+  for(let i=0;i<24;i++){const a=i/24*2*Math.PI,on=(i+wLights)%2===0;x.beginPath();x.arc(Math.cos(a)*(R-17),Math.sin(a)*(R-17),7,0,2*Math.PI);
+    x.fillStyle=on?'#fffbe6':'#c9861a';x.shadowColor='#fff1b8';x.shadowBlur=on?16:0;x.fill()}x.shadowBlur=0;
+  // cases
+  x.rotate(wAng);const r=R-32;
+  for(let i=0;i<n;i++){x.beginPath();x.moveTo(0,0);x.arc(0,0,r,i*seg,(i+1)*seg);x.closePath();
+    const g=x.createRadialGradient(0,0,r*.15,0,0,r);g.addColorStop(0,'#ffffff30');g.addColorStop(1,WCOL[i%WCOL.length]);x.fillStyle=WCOL[i%WCOL.length];x.fill();x.fillStyle=g;x.fill();
+    if(i===win){x.fillStyle='rgba(255,241,184,.35)';x.fill()}
+    x.strokeStyle='#ffe08a';x.lineWidth=4;x.stroke();
+    x.save();x.rotate((i+.5)*seg);x.translate(r*.68,0);x.rotate(Math.PI/2);x.font='64px serif';x.textAlign='center';x.textBaseline='middle';
+    x.fillText(Array.from(prizes[i])[0],0,0);x.restore()}
+  x.restore()}
+function spinWheel(){if(wSpinning)return;unlockFxAudio();const n=prizes.length,seg=2*Math.PI/n,win=Math.floor(Math.random()*n);
+  const jitter=(Math.random()-.5)*seg*.6,base=-Math.PI/2-(win+.5)*seg+jitter;
+  let target=base;while(target<wAng+2*Math.PI*6)target+=2*Math.PI;   // au moins 6 tours
+  const start=wAng,dist=target-start,dur=reduce?900:5200,t0=performance.now();
+  wSpinning=true;$('spin').disabled=true;$('wheelResult').textContent='';wLastSeg=-1;
+  (function frame(now){const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,4);wAng=start+dist*e;
+    const cur=Math.floor((-Math.PI/2-wAng)/seg);if(cur!==wLastSeg){if(wLastSeg!==-1){wheelTick();const p=$('wheelPointer');p.classList.add('tick');setTimeout(()=>p.classList.remove('tick'),70)}wLastSeg=cur}
+    if(Math.floor(now/120)%2!==wLights%2)wLights++;drawWheel();
+    if(k<1)requestAnimationFrame(frame);else{wAng=target%(2*Math.PI);wSpinning=false;$('spin').disabled=false;drawWheel(win);wheelDing();
+      $('wheelResult').textContent=prizes[win];confettiBurst(90)}})(t0)}
+$('spin').onclick=spinWheel;
+drawWheel();
 $('anotherQuote').onclick=()=>showQuote(Math.floor(Math.random()*sayings.length));
 $('celebrate').onclick=()=>{for(let i=0;i<24;i++){let s=document.createElement('span');s.textContent=['💸','🎉','💖','✨'][i%4];s.style.cssText=`position:fixed;left:${Math.random()*100}vw;top:100vh;font-size:25px;z-index:9;transition:transform 2.2s ease,opacity 2.2s`;document.body.append(s);requestAnimationFrame(()=>{s.style.transform=`translateY(-${70+Math.random()*90}vh) rotate(${Math.random()*360}deg)`;s.style.opacity=0});setTimeout(()=>s.remove(),2300)}};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.panel).classList.add('active');if(b.dataset.panel==='daily')showQuote(Math.floor((Date.now()-new Date(new Date().getFullYear(),0,1))/86400000)%sayings.length)});
@@ -413,6 +457,9 @@ function makeSfx(a){const R=(x,y)=>x+Math.random()*(y-x),SR=a.sampleRate;
       tone(t,75,32,.7*v,.7);                                                   // basse dans le ventre
       if(big){const n=Math.floor(R(45,90)),t0=t+R(.35,.6);                       // crépitements
         for(let i=0;i<n;i++){const dt=Math.pow(Math.random(),1.6)*R(1.2,2);noise(t0+dt,R(.008,.025),'bandpass',R(2200,6500),R(.08,.45)*(1-dt/2.4),{q:1.5,att:.001,send:.5,pan:pan+R(-.4,.4)})}}},
+    // roue : petit « tic » à chaque case, « ding » à l'arrêt
+    tick(t){tone(t,1900,1500,.12,.035);noise(t,.02,'highpass',4000,.12,{send:.1})},
+    ding(t){tone(t,1318,1310,.35,1.2);tone(t+.12,1760,1750,.28,1.4)},
     // bouchon de champagne : « pop » + pschitt de la mousse
     pop(t){noise(t,.09,'bandpass',1000,1,{q:1.4,send:.2});tone(t,320,80,.8,.12);noise(t+.06,2,'highpass',3000,.22,{att:.05,send:.2})}
   }}
@@ -574,7 +621,7 @@ function setLang(l,persist){LANG=LANGS[l]?l:'fr';if(persist){try{localStorage.se
   document.documentElement.lang=LANG;document.documentElement.dir=LANG==='he'?'rtl':'ltr';document.title=tr('C’est quand que je touche ?');
   const sel=document.getElementById('lang');if(sel)sel.value=LANG;translateDom()}
 setLang(LANG,false);
-document.getElementById('lang').addEventListener('change',e=>{setLang(e.target.value,true);render();newExcuse();renderPhrases();
+document.getElementById('lang').addEventListener('change',e=>{setLang(e.target.value,true);render();newExcuse();renderPhrases();drawWheel();
   $('wheelResult').textContent='';if(document.body.classList.contains('payday')){$('mainMessage').textContent=pick(paydayLines)}});
 
 sync();render();newExcuse();
