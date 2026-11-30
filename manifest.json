@@ -1,13 +1,22 @@
 {
-  "name": "C'est quand la paye ?",
-  "short_name": "La paye",
+  "name": "C'est quand que je touche ?",
+  "short_name": "Je touche ?",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#160811",
   "theme_color": "#1a0a12",
   "lang": "fr",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
