@@ -98,6 +98,11 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .ph-item p{margin:0 0 10px;font:italic 700 1.05rem/1.35 "Playfair Display",serif}
 .ph-actions{display:flex;gap:8px;justify-content:flex-end}
 .ph-actions button{padding:9px 14px;font-size:.85rem}
+.nm-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.nm-chips button{padding:8px 12px;font-size:.92rem;background:#24101c;border:2px solid #7a3456;color:#fff;border-radius:999px}.nm-chips button.sel{border-color:#ff4f9a;background:#4a1430}
+#nameBar{position:fixed;left:0;right:0;top:0;z-index:90;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;background:linear-gradient(135deg,#ff4f9a,#ff8a5c);color:#fff;box-shadow:0 10px 30px #0008;transform:translateY(-110%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+#nameBar.show{transform:none}#nameBar p{margin:0 auto 10px;max-width:560px;font-weight:800;font-size:1.05rem;text-align:center}
+#nbForm{display:flex;gap:8px;max-width:560px;margin:0 auto;align-items:center}#nbForm input{flex:1;min-width:0;border-radius:14px;padding:11px 12px;border:0;font:inherit;font-size:1.05rem}
+#nbForm .primary{background:#2a0a1c;color:#fff;padding:11px 16px}#nbForm .replay{color:#fff;white-space:nowrap}
 .dock{position:sticky;bottom:8px;z-index:20;margin-top:18px}.dock .nav{position:static;margin-top:8px}
 .quick{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.08rem;padding:16px;border-radius:20px;background:linear-gradient(135deg,#ff4f9a,#ff8a5c);color:#fff;box-shadow:0 10px 30px #ff4f9a55;position:relative}
 .quick .nav-badge{position:static;margin-left:4px}
@@ -341,6 +346,10 @@ main{transition:opacity .6s}
     <button class="replay" id="sendClose">Fermer</button>
   </div>
 </div>
+<div id="nameBar" class="hidden" role="dialog" aria-label="Ton prénom">
+  <p id="nbText"></p>
+  <div id="nbForm"><input id="nbInput" maxlength="24" placeholder="Ton prénom" autocomplete="given-name"><button class="primary" id="nbOk">OK</button><button class="replay" id="nbLater">Plus tard</button></div>
+</div>
 <div class="modal hidden" id="quickModal" role="dialog" aria-label="Envoyer une phrase">
   <div class="sheet qs">
     <div class="eyebrow">💌 Envoyer une phrase</div>
@@ -413,7 +422,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='3.4';const APP_DATE='2026-12-01';
+const APP_VERSION='3.6';const APP_DATE='2026-12-01';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des événements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -439,6 +448,26 @@ const I18N={"en": {"ui": {"Passer": "Skip", "Tu attends quel versement ?": "Whic
 let LANG=(()=>{let v=null;try{v=localStorage.getItem('touche-lang')}catch(e){}if(v&&LANGS[v])return v;
   for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'fr'])){let k=String(l).slice(0,2).toLowerCase();if(k==='iw')k='he';if(LANGS[k])return k}return 'en'})();
 Object.assign(I18N.en.ui,{"👥 Mes amis": "👥 My friends", "Enregistre tes amis une fois, ensuite un clic suffit pour leur envoyer une phrase.": "Save your friends once, then one tap is enough to send them a line.", "Pas encore d'ami enregistré.": "No friends saved yet.", "📇 Choisir dans mes contacts": "📇 Pick from my contacts", "Prénom": "First name", "Numéro de téléphone": "Phone number", "Envoyer par": "Send via", "Ajouter cet ami ➕": "Add this friend ➕", "Envoyer à…": "Send to…", "Autre…": "Other…", "Numéro invalide": "Invalid number", "@placeholder:Ex. Agnès": "e.g. Sam"});
+Object.assign(I18N.en.ui,{"C’est noté, ": "Got it, ", " ! Tes amis verront ton prénom.": "! Your friends will see your name."});
+Object.assign(I18N.es.ui,{"C’est noté, ": "¡Anotado, ", " ! Tes amis verront ton prénom.": "! Tus amigos verán tu nombre."});
+Object.assign(I18N.he.ui,{"C’est noté, ": "נרשם, ", " ! Tes amis verront ton prénom.": "! החברים שלך יראו את השם שלך."});
+Object.assign(I18N.nl.ui,{"C’est noté, ": "Genoteerd, ", " ! Tes amis verront ton prénom.": "! Je vrienden zien je naam."});
+Object.assign(I18N.en.ui,{"👋 Coucou, c’est ": "👋 Hi, it's "});
+Object.assign(I18N.es.ui,{"👋 Coucou, c’est ": "👋 ¡Hola, soy "});
+Object.assign(I18N.he.ui,{"👋 Coucou, c’est ": "👋 היי, זה "});
+Object.assign(I18N.nl.ui,{"👋 Coucou, c’est ": "👋 Hoi, het is "});
+Object.assign(I18N.en.ui,{"Pour que ": "So that ", " sache que c’est toi, c’est quoi ton prénom ?": " knows it's you, what's your first name?", "C’est quoi ton prénom ? Tes amis le verront avec tes phrases.": "What's your first name? Your friends will see it with your lines.", "Merci ": "Thanks ", "Plus tard": "Later", "OK": "OK", "@placeholder:Ton prénom": "Your first name"});
+Object.assign(I18N.es.ui,{"Pour que ": "Para que ", " sache que c’est toi, c’est quoi ton prénom ?": " sepa que eres tú, ¿cómo te llamas?", "C’est quoi ton prénom ? Tes amis le verront avec tes phrases.": "¿Cómo te llamas? Tus amigos lo verán con tus frases.", "Merci ": "¡Gracias ", "Plus tard": "Más tarde", "OK": "OK", "@placeholder:Ton prénom": "Tu nombre"});
+Object.assign(I18N.he.ui,{"Pour que ": "כדי ש", " sache que c’est toi, c’est quoi ton prénom ?": " ידע/תדע שזה את/ה, מה השם שלך?", "C’est quoi ton prénom ? Tes amis le verront avec tes phrases.": "מה השם שלך? החברים יראו אותו עם המשפטים שלך.", "Merci ": "תודה ", "Plus tard": "אחר כך", "OK": "אישור", "@placeholder:Ton prénom": "השם שלך"});
+Object.assign(I18N.nl.ui,{"Pour que ": "Zodat ", " sache que c’est toi, c’est quoi ton prénom ?": " weet dat jij het bent: hoe heet je?", "C’est quoi ton prénom ? Tes amis le verront avec tes phrases.": "Hoe heet je? Je vrienden zien het bij je zinnetjes.", "Merci ": "Bedankt ", "Plus tard": "Later", "OK": "OK", "@placeholder:Ton prénom": "Je voornaam"});
+Object.assign(I18N.en.ui,{"Comment tes amis vont te reconnaître ?": "How will your friends recognise you?", "Un prénom, un surnom, ce que tu veux !": "A first name, a nickname, whatever you like!", "🎲 D'autres idées": "🎲 More ideas", "C'est parti ! ✨": "Let's go! ✨", "Passer": "Skip", "Touche un pseudo ou écris le tien 🙂": "Tap a nickname or type your own 🙂", "@placeholder:… ou écris le tien": "… or type your own"});
+Object.assign(I18N.es.ui,{"Comment tes amis vont te reconnaître ?": "¿Cómo te reconocerán tus amigos?", "Un prénom, un surnom, ce que tu veux !": "Un nombre, un apodo, ¡lo que quieras!", "🎲 D'autres idées": "🎲 Más ideas", "C'est parti ! ✨": "¡Vamos! ✨", "Passer": "Saltar", "Touche un pseudo ou écris le tien 🙂": "Toca un apodo o escribe el tuyo 🙂", "@placeholder:… ou écris le tien": "… o escribe el tuyo"});
+Object.assign(I18N.he.ui,{"Comment tes amis vont te reconnaître ?": "איך החברים יזהו אותך?", "Un prénom, un surnom, ce que tu veux !": "שם, כינוי, מה שבא לך!", "🎲 D'autres idées": "🎲 עוד רעיונות", "C'est parti ! ✨": "יאללה! ✨", "Passer": "דלג", "Touche un pseudo ou écris le tien 🙂": "בחר כינוי או כתוב משלך 🙂", "@placeholder:… ou écris le tien": "… או כתוב משלך"});
+Object.assign(I18N.nl.ui,{"Comment tes amis vont te reconnaître ?": "Hoe herkennen je vrienden jou?", "Un prénom, un surnom, ce que tu veux !": "Een voornaam, een bijnaam, wat je maar wil!", "🎲 D'autres idées": "🎲 Andere ideeën", "C'est parti ! ✨": "Daar gaan we! ✨", "Passer": "Overslaan", "Touche un pseudo ou écris le tien 🙂": "Tik op een bijnaam of typ je eigen 🙂", "@placeholder:… ou écris le tien": "… of typ je eigen"});
+Object.assign(I18N.en.ui,{"Comment tu t'appelles ?": "What's your name?", "Tes amis verront ce prénom quand tu leur envoies une phrase.": "Your friends will see this name when you send them a line.", "C'est moi ! ✨": "That's me! ✨", "Plus tard": "Later", "Écris ton prénom 🙂": "Type your first name 🙂", "@placeholder:Ex. Agnès": "e.g. Alex", "@aria-label:Ton prénom": "Your first name"});
+Object.assign(I18N.es.ui,{"Comment tu t'appelles ?": "¿Cómo te llamas?", "Tes amis verront ce prénom quand tu leur envoies une phrase.": "Tus amigos verán este nombre cuando les envíes una frase.", "C'est moi ! ✨": "¡Soy yo! ✨", "Plus tard": "Más tarde", "Écris ton prénom 🙂": "Escribe tu nombre 🙂", "@placeholder:Ex. Agnès": "Ej. Lucía", "@aria-label:Ton prénom": "Tu nombre"});
+Object.assign(I18N.he.ui,{"Comment tu t'appelles ?": "איך קוראים לך?", "Tes amis verront ce prénom quand tu leur envoies une phrase.": "החברים שלך יראו את השם הזה כשתשלח להם משפט.", "C'est moi ! ✨": "זה אני! ✨", "Plus tard": "אחר כך", "Écris ton prénom 🙂": "כתוב את שמך 🙂", "@placeholder:Ex. Agnès": "לדוגמה: נועה", "@aria-label:Ton prénom": "השם שלך"});
+Object.assign(I18N.nl.ui,{"Comment tu t'appelles ?": "Hoe heet je?", "Tes amis verront ce prénom quand tu leur envoies une phrase.": "Je vrienden zien deze naam als je ze een zinnetje stuurt.", "C'est moi ! ✨": "Dat ben ik! ✨", "Plus tard": "Later", "Écris ton prénom 🙂": "Typ je voornaam 🙂", "@placeholder:Ex. Agnès": "Bv. Lien", "@aria-label:Ton prénom": "Je voornaam"});
 Object.assign(I18N.en.ui,{"🚫 Personnes bloquées": "🚫 Blocked people", "Débloquer": "Unblock", "Ami bloqué": "Blocked friend", " est débloqué(e) !": " is unblocked!"});
 Object.assign(I18N.es.ui,{"🚫 Personnes bloquées": "🚫 Personas bloqueadas", "Débloquer": "Desbloquear", "Ami bloqué": "Amigo bloqueado", " est débloqué(e) !": " está desbloqueado/a!"});
 Object.assign(I18N.he.ui,{"🚫 Personnes bloquées": "🚫 אנשים חסומים", "Débloquer": "בטל חסימה", "Ami bloqué": "חבר חסום", " est débloqué(e) !": " שוחרר מחסימה!"});
@@ -594,16 +623,19 @@ function makeSfx(a){const R=(x,y)=>x+Math.random()*(y-x),SR=a.sampleRate;
     pop(t){noise(t,.09,'bandpass',1000,1,{q:1.4,send:.2});tone(t,320,80,.8,.12);noise(t+.06,2,'highpass',3000,.22,{att:.05,send:.2})}
   }}
 let actx=null,sfx=null,lastBoom=0;
-function audio(){try{if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;actx=new AC();sfx=makeSfx(actx)}
+function audio(){try{if(!actx){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;actx=new AC();sfx=makeSfx(actx)}
   if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
-function unlockFxAudio(){audio();return Promise.resolve(true)}
+// iPhone : le son ne se débloque qu'au relâchement du doigt, et il faut jouer un son (même muet) une première fois
+let audioPrimed=false;
+function unlockFxAudio(){const a=audio();if(a&&!audioPrimed){try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);audioPrimed=a.state==='running'}catch(e){}}return Promise.resolve(true)}
 function soundOk(){return actx&&actx.state==='running'}
 function boom(){if(!soundOk())return;const t=actx.currentTime;if(t-lastBoom<.2)return;lastBoom=t;sfx.boom(t+.02)}
 function whistle(){if(!soundOk()||Math.random()>.6)return;sfx.launch(actx.currentTime+.01)}
 function popSound(){if(!soundOk())return;sfx.pop(actx.currentTime+.01)}
 function fireworkLaunchSound(){whistle()}
 function fireworkPop(){boom()}
-document.addEventListener('pointerdown',unlockFxAudio,{passive:true});
+document.addEventListener('pointerdown',unlockFxAudio,{passive:true});document.addEventListener('touchend',unlockFxAudio,{passive:true});document.addEventListener('click',unlockFxAudio);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')try{actx.resume()}catch(e){}});
 document.addEventListener('keydown',unlockFxAudio);
 function fireworks(ms){fwUntil=Math.max(fwUntil,Date.now()+ms);fwNext=0;unlockFxAudio();go()}
 function drawFw(){const now=Date.now();
@@ -732,12 +764,34 @@ if('contacts' in navigator&&'ContactsManager' in window){$('pickContacts').class
   $('pickContacts').onclick=async()=>{try{const list=await navigator.contacts.select(['name','tel'],{multiple:true});
     list.forEach(c=>{const n=(c.name&&c.name[0])||'',t=(c.tel&&c.tel[0])||'';if(n&&t)addFriend(n,t,$('frVia').value)})}catch(e){}}}
 function addPhrase(t){track('phrase-ecrite');t=(t||'').trim().slice(0,200);if(!t)return false;if(!phrases.includes(t)){phrases.unshift(t);store.set('touche-phrases',phrases)}renderPhrases();return true}
+
+// --- Prénom obligatoire avant de devenir ami ou d'envoyer une phrase
+// --- Bandeau prénom : on ne demande rien avant, seulement après une première réponse (ou avant d'inviter)
+let nbCb=null,nbFriend=null;
+function nameBanner(friend,cb,fObj){if(myName.trim()){cb&&cb();return}nbCb=cb||null;nbFriend=fObj||null;
+  $('nbText').textContent=friend?tr('Pour que ')+friend+tr(' sache que c’est toi, c’est quoi ton prénom ?'):tr('C’est quoi ton prénom ? Tes amis le verront avec tes phrases.');
+  $('nbInput').value='';$('nameBar').classList.remove('hidden');requestAnimationFrame(()=>$('nameBar').classList.add('show'))}
+function nbHide(){$('nameBar').classList.remove('show');setTimeout(()=>$('nameBar').classList.add('hidden'),350)}
+function nbSave(){const v=$('nbInput').value.trim().slice(0,24);if(!v){$('nbInput').focus();return}
+  myName=v;store.set('touche-name',v);$('myName').value=v;try{if(window.FB&&MSG.code)syncName()}catch(e){}
+  track('prenom-saisi');$('nbText').textContent='✅ '+tr('C’est noté, ')+v+tr(' ! Tes amis verront ton prénom.');$('nbForm').classList.add('hidden');
+  // petit coucou automatique pour que l'ami voie tout de suite ton prénom
+  if(nbFriend&&MSG.ready){const F=window.FB,fr=nbFriend;F.addDoc(F.collection(F.db,'users',fr.id,'inbox'),{from:MSG.uid,name:v,text:tr('👋 Coucou, c’est ')+v+' !',at:F.serverTimestamp()}).catch(()=>{})}nbFriend=null;
+  const cb=nbCb;nbCb=null;setTimeout(()=>{nbHide();$('nbForm').classList.remove('hidden')},1400);cb&&cb()}
+$('nbOk').onclick=nbSave;$('nbInput').addEventListener('keydown',e=>{if(e.key==='Enter')nbSave()});
+$('nbLater').onclick=()=>{track('prenom-plus-tard');nbHide();const cb=nbCb;nbCb=null;cb&&cb()};
+// Nom d'un ami : celui que tu as choisi (✏️) > le prénom de ses derniers messages > celui de l'ajout
+const DEFAULT_NAMES=new Set(['Un ami','?',...Object.values(I18N).map(l=>l.ui&&l.ui['Un ami']).filter(Boolean)]);
+function friendName(id,docName){const nk=store.get('touche-nick',{});if(nk[id])return nk[id];
+  const m=MSG.inbox.find(x=>x.from===id&&x.name&&!DEFAULT_NAMES.has(x.name));if(m&&(DEFAULT_NAMES.has(docName)||!docName))return m.name;return docName||'?'}
+function refreshFriendNames(){MSG.friends.forEach(f=>f.name=friendName(f.id,f.raw));MSG.friends.sort((a,b)=>a.name.localeCompare(b.name));renderMsgUI();renderPhrases()}
 $('myName').value=myName;$('myName').addEventListener('input',e=>{myName=e.target.value;store.set('touche-name',myName)});
 $('newPhrase').addEventListener('input',e=>$('phraseCount').textContent=e.target.value.length+' / 200');
 $('addPhrase').onclick=()=>{if(addPhrase($('newPhrase').value)){$('newPhrase').value='';$('phraseCount').textContent='0 / 200'}};
 $('ideaPhrase').onclick=()=>{$('newPhrase').value=pick(IDEAS);$('phraseCount').textContent=$('newPhrase').value.length+' / 200'};
 let sendText='';
-function openSend(t){sendText=t;const url=linkFor(t),who=myName.trim()||tr('Un ami'),msg=who+tr(" t'envoie une phrase 💌")+tr(" Ouvre-la ici : ")+url;
+function openSend(t){nameBanner(null,()=>openSendGo(t))}
+function openSendGo(t){sendText=t;const url=linkFor(t),who=myName.trim()||tr('Un ami'),msg=who+tr(" t'envoie une phrase 💌")+tr(" Ouvre-la ici : ")+url;
   $('sendPreview').textContent=Q(t);$('sendStatus').textContent='';
   $('sendWhatsapp').href='https://wa.me/?text='+encodeURIComponent(msg);
   $('sendSms').href='sms:?&body='+encodeURIComponent(msg);
@@ -798,7 +852,8 @@ function startMessaging(){const F=window.FB;MSG.stage='compte';
     try{await ensureProfile()}catch(e){msgStatus(tr('Connexion impossible pour le moment.'));return}
     listen();MSG.ready=true;MSG.stage='ok';renderMsgUI();
     if(pendingInvite){document.querySelector(".nav button[data-panel='friends']").click();addFriendByCode(pendingInvite)}
-    else if(recvCode)autoFriend(recvCode)})}
+    else if(recvCode)autoFriend(recvCode);
+})}
 // Une phrase reçue par lien rend ami avec l'expéditeur (sauf s'il est bloqué ou déjà ami)
 async function autoFriend(code){const F=window.FB;try{const s=await F.getDoc(F.doc(F.db,'codes',code));if(!s.exists())return;const u=s.data().uid;if(u===MSG.uid)return;
   try{if((await F.getDoc(F.doc(F.db,'users',MSG.uid,'blocked',u))).exists())return}catch(e){}
@@ -818,10 +873,10 @@ $('myName').addEventListener('input',()=>{if(window.FB&&MSG.code)syncName()});
 function listen(){const F=window.FB;MSG.unsub.forEach(u=>{try{u()}catch(e){}});
   MSG.unsub=[
     F.onSnapshot(F.collection(F.db,'users',MSG.uid,'blocked'),s=>{MSG.blocked=s.docs.map(d=>d.id);renderBlocked()},()=>{}),
-    F.onSnapshot(F.collection(F.db,'users',MSG.uid,'friends'),s=>{const nk=store.get('touche-nick',{});MSG.friends=s.docs.map(d=>({id:d.id,name:nk[d.id]||d.data().name||'?'})).sort((a,b)=>a.name.localeCompare(b.name));renderMsgUI();renderPhrases()},()=>{}),
+    F.onSnapshot(F.collection(F.db,'users',MSG.uid,'friends'),s=>{MSG.friends=s.docs.map(d=>({id:d.id,raw:d.data().name,name:''}));refreshFriendNames()},()=>{}),
     F.onSnapshot(F.query(F.collection(F.db,'users',MSG.uid,'inbox'),F.orderBy('at','desc'),F.limit(50)),s=>{
       const before=new Set(MSG.inbox.map(m=>m.id)),first=!MSG.inboxLoaded;
-      MSG.inbox=s.docs.map(d=>({id:d.id,...d.data()}));MSG.inboxLoaded=true;renderInbox();
+      MSG.inbox=s.docs.map(d=>({id:d.id,...d.data()}));MSG.inboxLoaded=true;renderInbox();refreshFriendNames();
       const seen=store.get('touche-seen',0);
       const fresh=first?MSG.inbox.filter(m=>tsOf(m)>seen):MSG.inbox.filter(m=>!before.has(m.id));
       if(fresh.length)showIncoming(fresh[0])},()=>{})]}
@@ -855,7 +910,7 @@ function renderMsgUI(){$('myCode').textContent=MSG.code||'…';const box=$('appF
   $('appFriendEmpty').classList.toggle('hidden',MSG.friends.length>0);
   MSG.friends.forEach(f=>{const c=document.createElement('span');c.className='fr-chip';const nm=document.createElement('span');nm.textContent='💌 '+f.name+' ✏️';nm.style.cursor='pointer';nm.title=tr('Renommer');
     nm.onclick=()=>{const v=prompt(tr('Nouveau nom pour cet ami :'),f.name);if(v===null)return;const t=v.trim().slice(0,24);const nk=store.get('touche-nick',{});if(t)nk[f.id]=t;else delete nk[f.id];store.set('touche-nick',nk);
-      f.name=t||f.name;MSG.friends.sort((a,b)=>a.name.localeCompare(b.name));renderMsgUI();renderPhrases()};
+      refreshFriendNames()};
     const x=document.createElement('button');x.textContent='✕';x.title=tr('Retirer');x.setAttribute('aria-label',tr('Retirer'));
     x.onclick=()=>{const F=window.FB;F.deleteDoc(F.doc(F.db,'users',MSG.uid,'friends',f.id)).catch(()=>{})};
     const b=document.createElement('button');b.className='blk';b.textContent='🚫';b.title=tr('Bloquer');b.setAttribute('aria-label',tr('Bloquer'));
@@ -876,13 +931,14 @@ async function addFriendByCode(code){if(!MSG.ready){msgStatus(MSG.stage==='ok'?t
   $('friendCode').value='';track('ami-ajoute');msgStatus('✅ '+d.name+tr(' est maintenant ton ami(e) !'));try{confettiBurst(60)}catch(e){}}
 $('addByCode').onclick=()=>addFriendByCode($('friendCode').value);
 $('friendCode').addEventListener('keydown',e=>{if(e.key==='Enter')addFriendByCode($('friendCode').value)});
-$('inviteBtn').onclick=async()=>{if(!MSG.code)return;track('invitation-partagee');const url=location.origin+location.pathname+'#ami='+MSG.code;
+$('inviteBtn').onclick=()=>nameBanner(null,inviteGo);
+async function inviteGo(){if(!MSG.code)return;track('invitation-partagee');const url=location.origin+location.pathname+'#ami='+MSG.code;
   const text=myNm()+tr(" t'invite sur « C'est quand que je touche ? » 💌 Mon code : ")+MSG.code;
   try{if(navigator.share){await navigator.share({title:tr('C’est quand que je touche ?'),text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url);msgStatus(tr('Lien copié ! Colle-le dans ton message. 💖'))}catch(e){msgStatus(url)}};
 async function sendDirect(f,t,btn){if(!MSG.ready)return false;const F=window.FB;btn.disabled=true;let ok=false;
   try{await F.addDoc(F.collection(F.db,'users',f.id,'inbox'),{from:MSG.uid,name:myNm(),text:String(t).slice(0,200),at:F.serverTimestamp()});
-    btn.textContent='✅ '+f.name;track('phrase-envoyee');try{confettiBurst(40)}catch(e){}ok=true}
+    btn.textContent='✅ '+f.name;track('phrase-envoyee');try{confettiBurst(40)}catch(e){}ok=true;if(!myName.trim())setTimeout(()=>nameBanner(f.name,null,f),1600)}
   catch(e){btn.textContent='⚠️ '+f.name;msgStatus(f.name+tr(" ne peut pas recevoir ta phrase : il/elle doit d'abord t'ajouter (ou t'a bloqué)."))}
   setTimeout(()=>{btn.disabled=false;btn.textContent='💌 '+f.name},2500);return ok}
 document.querySelector(".nav button[data-panel='friends']").addEventListener('click',()=>setTimeout(markSeen,1500));
