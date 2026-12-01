@@ -302,6 +302,7 @@ main{transition:opacity .6s}
     <p class="result" id="msgStatus"></p>
     <div id="appFriendList" class="fr-list"></div>
     <p class="tagline center" id="appFriendEmpty">Pas encore d'ami. Partage ton code !</p>
+    <div id="blockedBox" class="hidden" style="margin-top:14px"><div class="qs-lbl">🚫 Personnes bloquées</div><div id="blockedList" class="fr-list"></div></div>
     <p class="privacy">🔒 Ton prénom, ton code et les phrases envoyées sont stockés chez Google Firebase (en France) uniquement pour être livrés à tes amis. Aucun numéro ni e-mail n'est demandé.</p>
   </div>
   <div class="card hidden" id="smsFriendsCard">
@@ -412,7 +413,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='3.3';const APP_DATE='2026-12-01';
+const APP_VERSION='3.4';const APP_DATE='2026-12-01';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des événements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -438,6 +439,14 @@ const I18N={"en": {"ui": {"Passer": "Skip", "Tu attends quel versement ?": "Whic
 let LANG=(()=>{let v=null;try{v=localStorage.getItem('touche-lang')}catch(e){}if(v&&LANGS[v])return v;
   for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'fr'])){let k=String(l).slice(0,2).toLowerCase();if(k==='iw')k='he';if(LANGS[k])return k}return 'en'})();
 Object.assign(I18N.en.ui,{"👥 Mes amis": "👥 My friends", "Enregistre tes amis une fois, ensuite un clic suffit pour leur envoyer une phrase.": "Save your friends once, then one tap is enough to send them a line.", "Pas encore d'ami enregistré.": "No friends saved yet.", "📇 Choisir dans mes contacts": "📇 Pick from my contacts", "Prénom": "First name", "Numéro de téléphone": "Phone number", "Envoyer par": "Send via", "Ajouter cet ami ➕": "Add this friend ➕", "Envoyer à…": "Send to…", "Autre…": "Other…", "Numéro invalide": "Invalid number", "@placeholder:Ex. Agnès": "e.g. Sam"});
+Object.assign(I18N.en.ui,{"🚫 Personnes bloquées": "🚫 Blocked people", "Débloquer": "Unblock", "Ami bloqué": "Blocked friend", " est débloqué(e) !": " is unblocked!"});
+Object.assign(I18N.es.ui,{"🚫 Personnes bloquées": "🚫 Personas bloqueadas", "Débloquer": "Desbloquear", "Ami bloqué": "Amigo bloqueado", " est débloqué(e) !": " está desbloqueado/a!"});
+Object.assign(I18N.he.ui,{"🚫 Personnes bloquées": "🚫 אנשים חסומים", "Débloquer": "בטל חסימה", "Ami bloqué": "חבר חסום", " est débloqué(e) !": " שוחרר מחסימה!"});
+Object.assign(I18N.nl.ui,{"🚫 Personnes bloquées": "🚫 Geblokkeerde personen", "Débloquer": "Deblokkeren", "Ami bloqué": "Geblokkeerde vriend", " est débloqué(e) !": " is gedeblokkeerd!"});
+Object.assign(I18N.en.ui,{"Renommer": "Rename", "Nouveau nom pour cet ami :": "New name for this friend:"});
+Object.assign(I18N.es.ui,{"Renommer": "Renombrar", "Nouveau nom pour cet ami :": "Nuevo nombre para este amigo:"});
+Object.assign(I18N.he.ui,{"Renommer": "שנה שם", "Nouveau nom pour cet ami :": "שם חדש לחבר הזה:"});
+Object.assign(I18N.nl.ui,{"Renommer": "Hernoemen", "Nouveau nom pour cet ami :": "Nieuwe naam voor deze vriend:"});
 Object.assign(I18N.en.ui,{"💌 Envoyer une phrase à un ami": "💌 Send a line to a friend", "💌 Envoyer une phrase": "💌 Send a line", "1 · Choisis ta phrase": "1 · Pick your line", "2 · Touche un ami : c'est envoyé !": "2 · Tap a friend: it's sent!", "📲 Par SMS / WhatsApp…": "📲 By text / WhatsApp…", "Tu n'as pas encore d'ami dans l'appli.": "You don't have any friends in the app yet.", "👯 Ajouter un ami": "👯 Add a friend", "Choisis d’abord une phrase 👆": "Pick a line first 👆", "Envoyé à ": "Sent to ", "phrases reçues — les voir": "lines received — see them", "phrase reçue — la voir": "line received — see it", "@placeholder:… ou écris la tienne ici": "… or write your own here", "@aria-label:Envoyer une phrase": "Send a line", "@aria-label:Une idée": "Inspire me"});
 Object.assign(I18N.es.ui,{"💌 Envoyer une phrase à un ami": "💌 Enviar una frase a un amigo", "💌 Envoyer une phrase": "💌 Enviar una frase", "1 · Choisis ta phrase": "1 · Elige tu frase", "2 · Touche un ami : c'est envoyé !": "2 · Toca un amigo: ¡enviada!", "📲 Par SMS / WhatsApp…": "📲 Por SMS / WhatsApp…", "Tu n'as pas encore d'ami dans l'appli.": "Aún no tienes amigos en la app.", "👯 Ajouter un ami": "👯 Añadir un amigo", "Choisis d’abord une phrase 👆": "Primero elige una frase 👆", "Envoyé à ": "Enviada a ", "phrases reçues — les voir": "frases recibidas — verlas", "phrase reçue — la voir": "frase recibida — verla", "@placeholder:… ou écris la tienne ici": "… o escribe la tuya aquí", "@aria-label:Envoyer une phrase": "Enviar una frase", "@aria-label:Une idée": "Una idea"});
 Object.assign(I18N.he.ui,{"💌 Envoyer une phrase à un ami": "💌 שלח משפט לחבר", "💌 Envoyer une phrase": "💌 שלח משפט", "1 · Choisis ta phrase": "1 · בחר משפט", "2 · Touche un ami : c'est envoyé !": "2 · גע בחבר: וזה נשלח!", "📲 Par SMS / WhatsApp…": "📲 ב-SMS / וואטסאפ…", "Tu n'as pas encore d'ami dans l'appli.": "אין לך עדיין חברים באפליקציה.", "👯 Ajouter un ami": "👯 הוסף חבר", "Choisis d’abord une phrase 👆": "בחר קודם משפט 👆", "Envoyé à ": "נשלח אל ", "phrases reçues — les voir": "משפטים התקבלו — לצפייה", "phrase reçue — la voir": "משפט התקבל — לצפייה", "@placeholder:… ou écris la tienne ici": "… או כתוב משפט משלך", "@aria-label:Envoyer une phrase": "שלח משפט", "@aria-label:Une idée": "רעיון"});
@@ -808,7 +817,8 @@ function syncName(){clearTimeout(nameTimer);nameTimer=setTimeout(async()=>{if(!M
 $('myName').addEventListener('input',()=>{if(window.FB&&MSG.code)syncName()});
 function listen(){const F=window.FB;MSG.unsub.forEach(u=>{try{u()}catch(e){}});
   MSG.unsub=[
-    F.onSnapshot(F.collection(F.db,'users',MSG.uid,'friends'),s=>{MSG.friends=s.docs.map(d=>({id:d.id,name:d.data().name||'?'})).sort((a,b)=>a.name.localeCompare(b.name));renderMsgUI();renderPhrases()},()=>{}),
+    F.onSnapshot(F.collection(F.db,'users',MSG.uid,'blocked'),s=>{MSG.blocked=s.docs.map(d=>d.id);renderBlocked()},()=>{}),
+    F.onSnapshot(F.collection(F.db,'users',MSG.uid,'friends'),s=>{const nk=store.get('touche-nick',{});MSG.friends=s.docs.map(d=>({id:d.id,name:nk[d.id]||d.data().name||'?'})).sort((a,b)=>a.name.localeCompare(b.name));renderMsgUI();renderPhrases()},()=>{}),
     F.onSnapshot(F.query(F.collection(F.db,'users',MSG.uid,'inbox'),F.orderBy('at','desc'),F.limit(50)),s=>{
       const before=new Set(MSG.inbox.map(m=>m.id)),first=!MSG.inboxLoaded;
       MSG.inbox=s.docs.map(d=>({id:d.id,...d.data()}));MSG.inboxLoaded=true;renderInbox();
@@ -832,14 +842,25 @@ function renderInbox(){const box=$('inboxList');box.textContent='';$('inboxEmpty
     del.onclick=()=>{const F=window.FB;F.deleteDoc(F.doc(F.db,'users',MSG.uid,'inbox',m.id)).catch(()=>{})};
     const keep=document.createElement('button');keep.className='secondary';keep.textContent=tr('➕ Garder');keep.onclick=()=>{addPhrase(m.text);keep.textContent='✅'};
     ac.append(del,keep);it.append(w,p,ac);box.append(it)});renderBadge()}
+function renderBlocked(){const L=MSG.blocked||[],box=$('blockedList');$('blockedBox').classList.toggle('hidden',!L.length);box.textContent='';
+  const bn=store.get('touche-blocknames',{}),nk=store.get('touche-nick',{});
+  L.forEach(id=>{const c=document.createElement('span');c.className='fr-chip';const nm=document.createElement('span');nm.textContent=nk[id]||bn[id]||tr('Ami bloqué');
+    const u=document.createElement('button');u.className='secondary';u.style.padding='6px 12px';u.textContent=tr('Débloquer');
+    u.onclick=async()=>{const F=window.FB,name=nk[id]||bn[id]||tr('Un ami');u.disabled=true;
+      try{await F.deleteDoc(F.doc(F.db,'users',MSG.uid,'blocked',id));await F.setDoc(F.doc(F.db,'users',MSG.uid,'friends',id),{name,at:F.serverTimestamp()});
+        try{await F.setDoc(F.doc(F.db,'users',id,'friends',MSG.uid),{name:myNm(),at:F.serverTimestamp()})}catch(e){}
+        msgStatus('✅ '+name+tr(' est débloqué(e) !'))}catch(e){u.disabled=false;msgStatus(tr('Connexion impossible pour le moment.'))}};
+    c.append(nm,u);box.append(c)})}
 function renderMsgUI(){$('myCode').textContent=MSG.code||'…';const box=$('appFriendList');box.textContent='';
   $('appFriendEmpty').classList.toggle('hidden',MSG.friends.length>0);
-  MSG.friends.forEach(f=>{const c=document.createElement('span');c.className='fr-chip';const nm=document.createElement('span');nm.textContent='💌 '+f.name;
+  MSG.friends.forEach(f=>{const c=document.createElement('span');c.className='fr-chip';const nm=document.createElement('span');nm.textContent='💌 '+f.name+' ✏️';nm.style.cursor='pointer';nm.title=tr('Renommer');
+    nm.onclick=()=>{const v=prompt(tr('Nouveau nom pour cet ami :'),f.name);if(v===null)return;const t=v.trim().slice(0,24);const nk=store.get('touche-nick',{});if(t)nk[f.id]=t;else delete nk[f.id];store.set('touche-nick',nk);
+      f.name=t||f.name;MSG.friends.sort((a,b)=>a.name.localeCompare(b.name));renderMsgUI();renderPhrases()};
     const x=document.createElement('button');x.textContent='✕';x.title=tr('Retirer');x.setAttribute('aria-label',tr('Retirer'));
     x.onclick=()=>{const F=window.FB;F.deleteDoc(F.doc(F.db,'users',MSG.uid,'friends',f.id)).catch(()=>{})};
     const b=document.createElement('button');b.className='blk';b.textContent='🚫';b.title=tr('Bloquer');b.setAttribute('aria-label',tr('Bloquer'));
     b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=tr('Bloquer ?');setTimeout(()=>{delete b.dataset.sure;b.textContent='🚫'},3000);return}
-      const F=window.FB;try{await F.setDoc(F.doc(F.db,'users',MSG.uid,'blocked',f.id),{at:F.serverTimestamp()});await F.deleteDoc(F.doc(F.db,'users',MSG.uid,'friends',f.id));msgStatus('🚫 '+f.name+tr(' est bloqué(e).'))}catch(e){}};
+      const F=window.FB;try{const bn=store.get('touche-blocknames',{});bn[f.id]=f.name;store.set('touche-blocknames',bn);await F.setDoc(F.doc(F.db,'users',MSG.uid,'blocked',f.id),{at:F.serverTimestamp()});await F.deleteDoc(F.doc(F.db,'users',MSG.uid,'friends',f.id));msgStatus('🚫 '+f.name+tr(' est bloqué(e).'))}catch(e){}};
     c.append(nm,x,b);box.append(c)})}
 async function addFriendByCode(code){if(!MSG.ready){msgStatus(MSG.stage==='ok'?tr('Connexion en cours…'):tr('Connexion en cours…')+' '+tr('(patiente quelques secondes)'));return}const F=window.FB;
   code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
