@@ -117,6 +117,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .my-code{text-align:center;background:#24101c;border:1px solid #7a3456;border-radius:18px;padding:14px;margin:12px 0}
 .code-big{font:700 2.1rem/1.2 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:var(--gold);margin:4px 0 10px;user-select:all}
 .code-row{display:flex;gap:8px}.code-row input{flex:1;text-transform:uppercase;letter-spacing:.12em;font-family:ui-monospace,Menlo,monospace}
+.vers{color:var(--muted);font-weight:700}
 .privacy{color:#a77d92;font-size:.75rem;margin:12px 0 0;line-height:1.4}
 .fr-chip .blk{background:#5b1a2a}
 .in-item{background:#24101c;border:1px solid #7a3456;border-radius:16px;padding:12px 14px}
@@ -367,6 +368,7 @@ main{transition:opacity .6s}
     </div>
     <button class="primary" id="saveSettings" style="margin-top:18px">Enregistrer mes réglages</button>
     <p class="tagline" id="saved"></p>
+    <p class="tagline" id="appVersion2" style="margin-top:14px">Version 3.0</p>
     <button class="replay" id="replayOb">Changer ma date de versement</button>
   </div>
 </section>
@@ -378,10 +380,11 @@ main{transition:opacity .6s}
   <button data-panel="friends">👯<br>Amis</button>
   <button data-panel="settingsPanel">⚙️<br>Réglages</button>
 </nav>
-<p class="foot">Application indicative et humoristique. Les dates affichées dépendent de tes réglages : elles ne sont pas des dates officielles et ne garantissent pas la date réelle d'un versement.</p>
+<p class="foot"><b class="vers" id="appVersion">Version 3.0</b><br>Application indicative et humoristique. Les dates affichées dépendent de tes réglages : elles ne sont pas des dates officielles et ne garantissent pas la date réelle d'un versement.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const APP_VERSION='3.0';const APP_DATE='2026-12-01';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des événements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -414,6 +417,10 @@ Object.assign(I18N.en.ui,{"💌 Reçus": "💌 Received", "Aucune phrase reçue 
 Object.assign(I18N.es.ui,{"💌 Reçus": "💌 Recibidas", "Aucune phrase reçue pour l'instant.": "Aún no has recibido frases.", "👥 Mes amis dans l'appli": "👥 Mis amigos en la app", "Tes phrases arrivent directement dans leur appli, sans SMS.": "Tus frases llegan directamente a su app, sin SMS.", "Mon code ami": "Mi código de amigo", "📲 Inviter un ami": "📲 Invitar a un amigo", "Code d'un ami": "Código de un amigo", "Ajouter": "Añadir", "Pas encore d'ami. Partage ton code !": "Aún no tienes amigos. ¡Comparte tu código!", "🔒 Ton prénom, ton code et les phrases envoyées sont stockés chez Google Firebase (en France) uniquement pour être livrés à tes amis. Aucun numéro ni e-mail n'est demandé.": "🔒 Tu nombre, tu código y las frases enviadas se guardan en Google Firebase (en Francia) solo para entregarlas a tus amigos. No se pide ningún número ni e-mail.", "@placeholder:Ex. K7P2QX": "Ej. K7P2QX", "➕ Garder": "➕ Guardar", "Retirer": "Quitar", "Bloquer": "Bloquear", "Bloquer ?": "¿Bloquear?", " est bloqué(e).": " está bloqueado/a.", "Connexion impossible pour le moment.": "No se puede conectar ahora.", "Connexion en cours…": "Conectando…", "Code invalide": "Código no válido", "C'est ton propre code 😄": "Es tu propio código 😄", "Code introuvable": "Código no encontrado", " est maintenant ton ami(e) !": " ya es tu amigo/a!", " t'invite sur « C'est quand que je touche ? » 💌 Mon code : ": " te invita a «¿Cuándo cobro?» 💌 Mi código: ", " ne peut pas recevoir ta phrase : il/elle doit d'abord t'ajouter (ou t'a bloqué).": " no puede recibir tu frase: primero tiene que añadirte (o te ha bloqueado).", "Messagerie indisponible ici : ouvre la version en ligne de l’appli.": "La mensajería no está disponible aquí: abre la versión en línea de la app."});
 Object.assign(I18N.he.ui,{"💌 Reçus": "💌 התקבלו", "Aucune phrase reçue pour l'instant.": "עדיין לא התקבלו משפטים.", "👥 Mes amis dans l'appli": "👥 החברים שלי באפליקציה", "Tes phrases arrivent directement dans leur appli, sans SMS.": "המשפטים שלך מגיעים ישר לאפליקציה שלהם, בלי SMS.", "Mon code ami": "קוד החבר שלי", "📲 Inviter un ami": "📲 הזמן חבר", "Code d'un ami": "קוד של חבר", "Ajouter": "הוסף", "Pas encore d'ami. Partage ton code !": "עדיין אין חברים. שתף את הקוד שלך!", "🔒 Ton prénom, ton code et les phrases envoyées sont stockés chez Google Firebase (en France) uniquement pour être livrés à tes amis. Aucun numéro ni e-mail n'est demandé.": "🔒 השם, הקוד והמשפטים שאתה שולח נשמרים ב-Google Firebase (בצרפת) רק כדי למסור אותם לחברים שלך. לא נדרש מספר טלפון או אימייל.", "@placeholder:Ex. K7P2QX": "לדוגמה: K7P2QX", "➕ Garder": "➕ שמור", "Retirer": "הסר", "Bloquer": "חסום", "Bloquer ?": "לחסום?", " est bloqué(e).": " נחסם/ה.", "Connexion impossible pour le moment.": "אין חיבור כרגע.", "Connexion en cours…": "מתחבר…", "Code invalide": "קוד לא תקין", "C'est ton propre code 😄": "זה הקוד שלך 😄", "Code introuvable": "הקוד לא נמצא", " est maintenant ton ami(e) !": " הוא/היא עכשיו חבר/ה שלך!", " t'invite sur « C'est quand que je touche ? » 💌 Mon code : ": " מזמין/ה אותך ל\"מתי נכנס הכסף?\" 💌 הקוד שלי: ", " ne peut pas recevoir ta phrase : il/elle doit d'abord t'ajouter (ou t'a bloqué).": " לא יכול/ה לקבל את המשפט: צריך קודם להוסיף אותך (או שחסמו אותך).", "Messagerie indisponible ici : ouvre la version en ligne de l’appli.": "ההודעות לא זמינות כאן: פתח את הגרסה המקוונת של האפליקציה."});
 Object.assign(I18N.nl.ui,{"💌 Reçus": "💌 Ontvangen", "Aucune phrase reçue pour l'instant.": "Nog geen zinnetjes ontvangen.", "👥 Mes amis dans l'appli": "👥 Mijn vrienden in de app", "Tes phrases arrivent directement dans leur appli, sans SMS.": "Je zinnetjes komen rechtstreeks in hun app, zonder sms.", "Mon code ami": "Mijn vriendencode", "📲 Inviter un ami": "📲 Een vriend uitnodigen", "Code d'un ami": "Code van een vriend", "Ajouter": "Toevoegen", "Pas encore d'ami. Partage ton code !": "Nog geen vrienden. Deel je code!", "🔒 Ton prénom, ton code et les phrases envoyées sont stockés chez Google Firebase (en France) uniquement pour être livrés à tes amis. Aucun numéro ni e-mail n'est demandé.": "🔒 Je voornaam, je code en de verstuurde zinnetjes worden bij Google Firebase (in Frankrijk) bewaard, enkel om ze aan je vrienden te bezorgen. Er wordt geen nummer of e-mail gevraagd.", "@placeholder:Ex. K7P2QX": "Bv. K7P2QX", "➕ Garder": "➕ Bewaren", "Retirer": "Verwijderen", "Bloquer": "Blokkeren", "Bloquer ?": "Blokkeren?", " est bloqué(e).": " is geblokkeerd.", "Connexion impossible pour le moment.": "Nu geen verbinding mogelijk.", "Connexion en cours…": "Verbinden…", "Code invalide": "Ongeldige code", "C'est ton propre code 😄": "Dat is je eigen code 😄", "Code introuvable": "Code niet gevonden", " est maintenant ton ami(e) !": " is nu je vriend(in)!", " t'invite sur « C'est quand que je touche ? » 💌 Mon code : ": " nodigt je uit voor “Wanneer krijg ik mijn geld?” 💌 Mijn code: ", " ne peut pas recevoir ta phrase : il/elle doit d'abord t'ajouter (ou t'a bloqué).": " kan je zinnetje niet ontvangen: die moet je eerst toevoegen (of heeft je geblokkeerd).", "Messagerie indisponible ici : ouvre la version en ligne de l’appli.": "Berichten zijn hier niet beschikbaar: open de online versie van de app."});
+Object.assign(I18N.en.ui,{"Version": "Version"});
+Object.assign(I18N.es.ui,{"Version": "Versión"});
+Object.assign(I18N.he.ui,{"Version": "גרסה"});
+Object.assign(I18N.nl.ui,{"Version": "Versie"});
 function LD(){return I18N[LANG]||null}
 function tr(x){const d=LD();return d&&d.ui[x]!=null?d.ui[x]:x}
 function LOCALE(){return LANGS[LANG]}
@@ -716,6 +723,8 @@ renderPhrases();renderFriends();
 // --- Langues : français, anglais, espagnol, hébreu (de droite à gauche), flamand
 const FR_LISTS={sayings,excuses,prizes,paydayLines,IDEAS};
 const ORIG=new WeakMap();
+function showVersion(){let d='';try{d=new Date(APP_DATE+'T12:00:00').toLocaleDateString(LOCALE(),{day:'numeric',month:'long',year:'numeric'})}catch(e){}
+  const t=tr('Version')+' '+APP_VERSION+(d?' · '+d:'');['appVersion','appVersion2'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=t})}
 function translateDom(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
   while(n=w.nextNode()){if(/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))continue;if(!ORIG.has(n))ORIG.set(n,n.nodeValue);
     const o=ORIG.get(n),k=o.trim();if(!k)continue;const v=tr(k);n.nodeValue=v===k?o:o.replace(k,v)}
@@ -724,7 +733,7 @@ function translateDom(){const w=document.createTreeWalker(document.body,NodeFilt
 function setLang(l,persist){if(persist)track('langue/'+l);LANG=LANGS[l]?l:'fr';if(persist){try{localStorage.setItem('touche-lang',LANG)}catch(e){}}
   const d=LD()||{};sayings=d.sayings||FR_LISTS.sayings;excuses=d.excuses||FR_LISTS.excuses;prizes=d.prizes||FR_LISTS.prizes;
   paydayLines=d.payday||FR_LISTS.paydayLines;IDEAS=d.ideas||FR_LISTS.IDEAS;
-  document.documentElement.lang=LANG;document.documentElement.dir=LANG==='he'?'rtl':'ltr';document.title=tr('C’est quand que je touche ?');
+  showVersion();document.documentElement.lang=LANG;document.documentElement.dir=LANG==='he'?'rtl':'ltr';document.title=tr('C’est quand que je touche ?');
   const sel=document.getElementById('lang');if(sel)sel.value=LANG;translateDom()}
 setLang(LANG,false);
 document.getElementById('lang').addEventListener('change',e=>{setLang(e.target.value,true);render();newExcuse();renderPhrases();drawWheel();
