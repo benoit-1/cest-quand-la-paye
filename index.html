@@ -98,6 +98,18 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .ph-item p{margin:0 0 10px;font:italic 700 1.05rem/1.35 "Playfair Display",serif}
 .ph-actions{display:flex;gap:8px;justify-content:flex-end}
 .ph-actions button{padding:9px 14px;font-size:.85rem}
+.dock{position:sticky;bottom:8px;z-index:20;margin-top:18px}.dock .nav{position:static;margin-top:8px}
+.quick{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.08rem;padding:16px;border-radius:20px;background:linear-gradient(135deg,#ff4f9a,#ff8a5c);color:#fff;box-shadow:0 10px 30px #ff4f9a55;position:relative}
+.quick .nav-badge{position:static;margin-left:4px}
+.qs{max-height:88vh;overflow:auto}.qs-lbl{font-weight:800;font-size:.85rem;color:var(--muted);margin:14px 0 8px;text-transform:uppercase;letter-spacing:.06em}
+.qs-list{display:flex;flex-direction:column;gap:8px;max-height:34vh;overflow:auto}
+.qs-ph{text-align:left;background:#24101c;border:2px solid #7a3456;border-radius:14px;padding:10px 12px;color:#fff;font:italic 700 1rem/1.3 "Playfair Display",serif}
+.qs-ph.sel{border-color:#ff4f9a;background:#4a1430;box-shadow:0 0 0 3px #ff4f9a44}
+.qs-new{display:flex;gap:8px;margin-top:8px}.qs-new textarea{flex:1;min-height:52px;border-radius:14px;padding:10px;background:#1b0914;color:#fff;border:2px solid #7a3456;font:inherit;resize:vertical}
+.qs-new textarea.sel{border-color:#ff4f9a}
+.qs-friends{display:flex;flex-wrap:wrap;gap:8px}.qs-friends button{font-size:1rem;padding:12px 16px}
+.qs-foot{display:flex;gap:8px;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+html[dir=rtl] .qs-ph{text-align:right}
 .modal{position:fixed;inset:0;z-index:60;background:#0b0307cc;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px}
 .sheet{width:100%;max-width:440px;background:linear-gradient(145deg,#351126,#210c19);border:1px solid #8c3d63;border-radius:24px;padding:22px;box-shadow:0 0 40px #ff4f9630;animation:obIn .35s ease}
 .send-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -328,6 +340,19 @@ main{transition:opacity .6s}
     <button class="replay" id="sendClose">Fermer</button>
   </div>
 </div>
+<div class="modal hidden" id="quickModal" role="dialog" aria-label="Envoyer une phrase">
+  <div class="sheet qs">
+    <div class="eyebrow">💌 Envoyer une phrase</div>
+    <button class="secondary hidden" id="qsInbox" style="margin-top:10px;width:100%"></button>
+    <div class="qs-lbl">1 · Choisis ta phrase</div>
+    <div class="qs-list" id="qsPhrases"></div>
+    <div class="qs-new"><textarea id="qsText" maxlength="200" placeholder="… ou écris la tienne ici"></textarea><button class="secondary" id="qsIdea" aria-label="Une idée">🎲</button></div>
+    <div class="qs-lbl">2 · Touche un ami : c'est envoyé !</div>
+    <div class="qs-friends" id="qsFriends"></div>
+    <p class="result" id="qsStatus"></p>
+    <div class="qs-foot"><button class="secondary" id="qsOther">📲 Par SMS / WhatsApp…</button><button class="replay" id="qsClose">Fermer</button></div>
+  </div>
+</div>
 <div class="modal hidden" id="recvModal" role="dialog" aria-label="Phrase reçue">
   <div class="sheet center">
     <div class="ob-emoji">💌</div>
@@ -373,6 +398,8 @@ main{transition:opacity .6s}
   </div>
 </section>
 
+<div class="dock">
+<button class="quick" id="quickBtn">💌 Envoyer une phrase à un ami</button>
 <nav class="nav" aria-label="Navigation">
   <button class="active" data-panel="home">🏠<br>Accueil</button>
   <button data-panel="calendar">🗓️<br>Calendrier</button>
@@ -380,11 +407,12 @@ main{transition:opacity .6s}
   <button data-panel="friends">👯<br>Amis</button>
   <button data-panel="settingsPanel">⚙️<br>Réglages</button>
 </nav>
+</div>
 <p class="foot"><b class="vers" id="appVersion">Version 3.0</b><br>Application indicative et humoristique. Les dates affichées dépendent de tes réglages : elles ne sont pas des dates officielles et ne garantissent pas la date réelle d'un versement.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='3.2';const APP_DATE='2026-12-01';
+const APP_VERSION='3.3';const APP_DATE='2026-12-01';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des événements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -410,6 +438,10 @@ const I18N={"en": {"ui": {"Passer": "Skip", "Tu attends quel versement ?": "Whic
 let LANG=(()=>{let v=null;try{v=localStorage.getItem('touche-lang')}catch(e){}if(v&&LANGS[v])return v;
   for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'fr'])){let k=String(l).slice(0,2).toLowerCase();if(k==='iw')k='he';if(LANGS[k])return k}return 'en'})();
 Object.assign(I18N.en.ui,{"👥 Mes amis": "👥 My friends", "Enregistre tes amis une fois, ensuite un clic suffit pour leur envoyer une phrase.": "Save your friends once, then one tap is enough to send them a line.", "Pas encore d'ami enregistré.": "No friends saved yet.", "📇 Choisir dans mes contacts": "📇 Pick from my contacts", "Prénom": "First name", "Numéro de téléphone": "Phone number", "Envoyer par": "Send via", "Ajouter cet ami ➕": "Add this friend ➕", "Envoyer à…": "Send to…", "Autre…": "Other…", "Numéro invalide": "Invalid number", "@placeholder:Ex. Agnès": "e.g. Sam"});
+Object.assign(I18N.en.ui,{"💌 Envoyer une phrase à un ami": "💌 Send a line to a friend", "💌 Envoyer une phrase": "💌 Send a line", "1 · Choisis ta phrase": "1 · Pick your line", "2 · Touche un ami : c'est envoyé !": "2 · Tap a friend: it's sent!", "📲 Par SMS / WhatsApp…": "📲 By text / WhatsApp…", "Tu n'as pas encore d'ami dans l'appli.": "You don't have any friends in the app yet.", "👯 Ajouter un ami": "👯 Add a friend", "Choisis d’abord une phrase 👆": "Pick a line first 👆", "Envoyé à ": "Sent to ", "phrases reçues — les voir": "lines received — see them", "phrase reçue — la voir": "line received — see it", "@placeholder:… ou écris la tienne ici": "… or write your own here", "@aria-label:Envoyer une phrase": "Send a line", "@aria-label:Une idée": "Inspire me"});
+Object.assign(I18N.es.ui,{"💌 Envoyer une phrase à un ami": "💌 Enviar una frase a un amigo", "💌 Envoyer une phrase": "💌 Enviar una frase", "1 · Choisis ta phrase": "1 · Elige tu frase", "2 · Touche un ami : c'est envoyé !": "2 · Toca un amigo: ¡enviada!", "📲 Par SMS / WhatsApp…": "📲 Por SMS / WhatsApp…", "Tu n'as pas encore d'ami dans l'appli.": "Aún no tienes amigos en la app.", "👯 Ajouter un ami": "👯 Añadir un amigo", "Choisis d’abord une phrase 👆": "Primero elige una frase 👆", "Envoyé à ": "Enviada a ", "phrases reçues — les voir": "frases recibidas — verlas", "phrase reçue — la voir": "frase recibida — verla", "@placeholder:… ou écris la tienne ici": "… o escribe la tuya aquí", "@aria-label:Envoyer une phrase": "Enviar una frase", "@aria-label:Une idée": "Una idea"});
+Object.assign(I18N.he.ui,{"💌 Envoyer une phrase à un ami": "💌 שלח משפט לחבר", "💌 Envoyer une phrase": "💌 שלח משפט", "1 · Choisis ta phrase": "1 · בחר משפט", "2 · Touche un ami : c'est envoyé !": "2 · גע בחבר: וזה נשלח!", "📲 Par SMS / WhatsApp…": "📲 ב-SMS / וואטסאפ…", "Tu n'as pas encore d'ami dans l'appli.": "אין לך עדיין חברים באפליקציה.", "👯 Ajouter un ami": "👯 הוסף חבר", "Choisis d’abord une phrase 👆": "בחר קודם משפט 👆", "Envoyé à ": "נשלח אל ", "phrases reçues — les voir": "משפטים התקבלו — לצפייה", "phrase reçue — la voir": "משפט התקבל — לצפייה", "@placeholder:… ou écris la tienne ici": "… או כתוב משפט משלך", "@aria-label:Envoyer une phrase": "שלח משפט", "@aria-label:Une idée": "רעיון"});
+Object.assign(I18N.nl.ui,{"💌 Envoyer une phrase à un ami": "💌 Stuur een zinnetje naar een vriend", "💌 Envoyer une phrase": "💌 Stuur een zinnetje", "1 · Choisis ta phrase": "1 · Kies je zinnetje", "2 · Touche un ami : c'est envoyé !": "2 · Tik op een vriend: verstuurd!", "📲 Par SMS / WhatsApp…": "📲 Via sms / WhatsApp…", "Tu n'as pas encore d'ami dans l'appli.": "Je hebt nog geen vrienden in de app.", "👯 Ajouter un ami": "👯 Vriend toevoegen", "Choisis d’abord une phrase 👆": "Kies eerst een zinnetje 👆", "Envoyé à ": "Verstuurd naar ", "phrases reçues — les voir": "zinnetjes ontvangen — bekijken", "phrase reçue — la voir": "zinnetje ontvangen — bekijken", "@placeholder:… ou écris la tienne ici": "… of schrijf er zelf een", "@aria-label:Envoyer une phrase": "Stuur een zinnetje", "@aria-label:Une idée": "Idee"});
 Object.assign(I18N.es.ui,{"👥 Mes amis": "👥 Mis amigos", "Enregistre tes amis une fois, ensuite un clic suffit pour leur envoyer une phrase.": "Guarda a tus amigos una vez y luego basta un toque para enviarles una frase.", "Pas encore d'ami enregistré.": "Aún no hay amigos guardados.", "📇 Choisir dans mes contacts": "📇 Elegir de mis contactos", "Prénom": "Nombre", "Numéro de téléphone": "Número de teléfono", "Envoyer par": "Enviar por", "Ajouter cet ami ➕": "Añadir a este amigo ➕", "Envoyer à…": "Enviar a…", "Autre…": "Otro…", "Numéro invalide": "Número no válido", "@placeholder:Ex. Agnès": "Ej. Marta"});
 Object.assign(I18N.he.ui,{"👥 Mes amis": "👥 החברים שלי", "Enregistre tes amis une fois, ensuite un clic suffit pour leur envoyer une phrase.": "שמור את החברים פעם אחת, ואז לחיצה אחת מספיקה כדי לשלוח להם משפט.", "Pas encore d'ami enregistré.": "עדיין אין חברים שמורים.", "📇 Choisir dans mes contacts": "📇 בחר מאנשי הקשר", "Prénom": "שם", "Numéro de téléphone": "מספר טלפון", "Envoyer par": "שלח דרך", "Ajouter cet ami ➕": "הוסף חבר ➕", "Envoyer à…": "שלח אל…", "Autre…": "אחר…", "Numéro invalide": "מספר לא תקין", "@placeholder:Ex. Agnès": "לדוגמה: דנה"});
 Object.assign(I18N.nl.ui,{"👥 Mes amis": "👥 Mijn vrienden", "Enregistre tes amis une fois, ensuite un clic suffit pour leur envoyer une phrase.": "Bewaar je vrienden één keer, daarna volstaat één tik om ze een zinnetje te sturen.", "Pas encore d'ami enregistré.": "Nog geen vrienden bewaard.", "📇 Choisir dans mes contacts": "📇 Kiezen uit mijn contacten", "Prénom": "Voornaam", "Numéro de téléphone": "Telefoonnummer", "Envoyer par": "Versturen via", "Ajouter cet ami ➕": "Vriend toevoegen ➕", "Envoyer à…": "Sturen naar…", "Autre…": "Andere…", "Numéro invalide": "Ongeldig nummer", "@placeholder:Ex. Agnès": "Bv. Lien"});
@@ -786,6 +818,7 @@ function listen(){const F=window.FB;MSG.unsub.forEach(u=>{try{u()}catch(e){}});
 function unseenCount(){const seen=store.get('touche-seen',0);return MSG.inbox.filter(m=>tsOf(m)>seen).length}
 function markSeen(){const mx=Math.max(0,...MSG.inbox.map(tsOf));if(mx>store.get('touche-seen',0))store.set('touche-seen',mx);renderBadge()}
 function renderBadge(){const b=document.querySelector(".nav button[data-panel='friends']");let s=b.querySelector('.nav-badge');const n=unseenCount();
+{const q=$('quickBtn');let qb=q.querySelector('.nav-badge');const qn=unseenCount();if(qn){if(!qb){qb=document.createElement('span');qb.className='nav-badge';q.append(qb)}qb.textContent=qn}else if(qb)qb.remove()}
   if(n){if(!s){s=document.createElement('span');s.className='nav-badge';b.append(s)}s.textContent=n}else if(s)s.remove()}
 function showIncoming(m){track('phrase-recue');recv={t:m.text,n:m.name};$('recvFrom').textContent=(m.name||tr('Un ami'))+tr(" t'envoie…");$('recvText').textContent=Q(m.text);$('recvStatus').textContent='';
   $('recvModal').classList.remove('hidden');try{confettiBurst(120);popSound()}catch(e){}renderBadge()}
@@ -826,12 +859,37 @@ $('inviteBtn').onclick=async()=>{if(!MSG.code)return;track('invitation-partagee'
   const text=myNm()+tr(" t'invite sur « C'est quand que je touche ? » 💌 Mon code : ")+MSG.code;
   try{if(navigator.share){await navigator.share({title:tr('C’est quand que je touche ?'),text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url);msgStatus(tr('Lien copié ! Colle-le dans ton message. 💖'))}catch(e){msgStatus(url)}};
-async function sendDirect(f,t,btn){if(!MSG.ready)return;const F=window.FB;btn.disabled=true;
+async function sendDirect(f,t,btn){if(!MSG.ready)return false;const F=window.FB;btn.disabled=true;let ok=false;
   try{await F.addDoc(F.collection(F.db,'users',f.id,'inbox'),{from:MSG.uid,name:myNm(),text:String(t).slice(0,200),at:F.serverTimestamp()});
-    btn.textContent='✅ '+f.name;track('phrase-envoyee');try{confettiBurst(40)}catch(e){}}
+    btn.textContent='✅ '+f.name;track('phrase-envoyee');try{confettiBurst(40)}catch(e){}ok=true}
   catch(e){btn.textContent='⚠️ '+f.name;msgStatus(f.name+tr(" ne peut pas recevoir ta phrase : il/elle doit d'abord t'ajouter (ou t'a bloqué)."))}
-  setTimeout(()=>{btn.disabled=false;btn.textContent='💌 '+f.name},2500)}
+  setTimeout(()=>{btn.disabled=false;btn.textContent='💌 '+f.name},2500);return ok}
 document.querySelector(".nav button[data-panel='friends']").addEventListener('click',()=>setTimeout(markSeen,1500));
+
+// --- Envoi rapide : un gros bouton toujours visible, une phrase, un ami, c'est parti
+let qsSel=null;
+function qsRender(){const L=$('qsPhrases');L.textContent='';const list=phrases.length?phrases:IDEAS.slice(0,4);
+  if(qsSel===null&&!$('qsText').value.trim())qsSel=list[0];
+  list.forEach(t=>{const b=document.createElement('button');b.className='qs-ph'+(t===qsSel?' sel':'');b.textContent=t;
+    b.onclick=()=>{qsSel=t;$('qsText').value='';qsRender()};L.append(b)});
+  $('qsText').classList.toggle('sel',!!$('qsText').value.trim());
+  const F=$('qsFriends');F.textContent='';
+  if(!MSG.ready){const p=document.createElement('p');p.className='tagline';p.textContent=tr('Connexion en cours…');F.append(p)}
+  else if(!MSG.friends.length){const p=document.createElement('p');p.className='tagline';p.style.margin='0 0 8px';p.textContent=tr("Tu n'as pas encore d'ami dans l'appli.");
+    const b=document.createElement('button');b.className='primary';b.textContent=tr('👯 Ajouter un ami');b.onclick=()=>{qsClose();document.querySelector(".nav button[data-panel='friends']").click();setTimeout(()=>$('friendCode').scrollIntoView({block:'center',behavior:'smooth'}),200)};F.append(p,b)}
+  else MSG.friends.forEach(f=>{const b=document.createElement('button');b.className='primary';b.textContent='💌 '+f.name;
+    b.onclick=async()=>{const own=$('qsText').value.trim(),t=own||qsSel;if(!t){$('qsStatus').textContent=tr('Choisis d’abord une phrase 👆');return}
+      if(own){addPhrase(own);$('qsText').value='';qsSel=own}
+      if(await sendDirect(f,t,b)){$('qsStatus').textContent='✅ '+tr('Envoyé à ')+f.name+' !';setTimeout(()=>{qsClose();document.querySelector(".nav button[data-panel='home']").click();window.scrollTo({top:0,behavior:'smooth'})},1300)}};F.append(b)});
+  const n=MSG.ready?unseenCount():0;$('qsInbox').classList.toggle('hidden',!n);if(n)$('qsInbox').textContent='📬 '+n+' '+(n>1?tr('phrases reçues — les voir'):tr('phrase reçue — la voir'))}
+function qsOpen(){qsSel=null;$('qsStatus').textContent='';$('qsText').value='';qsRender();$('quickModal').classList.remove('hidden')}
+function qsClose(){$('quickModal').classList.add('hidden')}
+$('quickBtn').onclick=qsOpen;$('qsClose').onclick=qsClose;
+$('quickModal').addEventListener('click',e=>{if(e.target.id==='quickModal')qsClose()});
+$('qsText').addEventListener('input',()=>{const has=!!$('qsText').value.trim();if(has){qsSel=null;document.querySelectorAll('.qs-ph.sel').forEach(x=>x.classList.remove('sel'))}$('qsText').classList.toggle('sel',has)});
+$('qsIdea').onclick=()=>{$('qsText').value=pick(IDEAS);qsSel=null;qsRender()};
+$('qsOther').onclick=()=>{const t=$('qsText').value.trim()||qsSel;if(!t){$('qsStatus').textContent=tr('Choisis d’abord une phrase 👆');return}if($('qsText').value.trim())addPhrase(t);qsClose();openSend(t)};
+$('qsInbox').onclick=()=>{qsClose();document.querySelector(".nav button[data-panel='friends']").click();setTimeout(()=>{const e=$('inboxList');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},200)};
 fbReady(startMessaging);
 setTimeout(()=>{if(!window.FB){$('myCode').textContent='—';msgStatus(tr('Messagerie indisponible ici : ouvre la version en ligne de l’appli.'))}},10000);
 
