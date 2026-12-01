@@ -384,7 +384,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='3.0';const APP_DATE='2026-12-01';
+const APP_VERSION='3.1';const APP_DATE='2026-12-01';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des événements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -660,7 +660,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
 let phrases=store.get('touche-phrases',[]),myName=store.get('touche-name','');
 function b64e(str){return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';return decodeURIComponent(escape(atob(str)))}
-function linkFor(t){return location.origin+location.pathname+'#m='+b64e(JSON.stringify({t,n:myName.trim().slice(0,24)}))}
+function linkFor(t){const o={t,n:myName.trim().slice(0,24)};if(MSG&&MSG.code)o.c=MSG.code;return location.origin+location.pathname+'#m='+b64e(JSON.stringify(o))}
 function renderPhrases(){const box=$('phraseList');box.textContent='';$('phraseEmpty').classList.toggle('hidden',phrases.length>0);
   phrases.forEach((t,i)=>{const it=document.createElement('div');it.className='ph-item';const p=document.createElement('p');p.textContent=t;
     const ac=document.createElement('div');ac.className='ph-actions';
@@ -707,11 +707,11 @@ $('sendCopy').onclick=async()=>{const url=linkFor(sendText);try{await navigator.
 $('sendClose').onclick=()=>$('sendModal').classList.add('hidden');
 $('sendModal').addEventListener('click',e=>{if(e.target.id==='sendModal')$('sendModal').classList.add('hidden')});
 // Réception d'une phrase envoyée par un ami
-let recv=null;
+let recv=null,recvCode=null;
 const pendingInvite=(location.hash.match(/^#ami=([A-Za-z0-9]{6})$/)||[])[1]||null;
 if(pendingInvite){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 (function(){const m=location.hash.match(/^#m=([A-Za-z0-9_-]+)$/);if(!m)return;
-  try{const d=JSON.parse(b64d(m[1]));if(typeof d.t!=='string'||!d.t.trim())return;recv={t:d.t.trim().slice(0,200),n:String(d.n||'').trim().slice(0,24)}}catch(e){return}
+  try{const d=JSON.parse(b64d(m[1]));if(typeof d.t!=='string'||!d.t.trim())return;recv={t:d.t.trim().slice(0,200),n:String(d.n||'').trim().slice(0,24)};if(/^[A-Z0-9]{6}$/.test(String(d.c||'')))recvCode=d.c}catch(e){return}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   $('recvFrom').textContent=(recv.n||tr('Un ami'))+tr(" t'envoie…");$('recvText').textContent=Q(recv.t);$('recvModal').classList.remove('hidden')})();
 function closeRecv(){$('recvModal').classList.add('hidden');try{markSeen()}catch(e){}}
@@ -752,7 +752,13 @@ function startMessaging(){const F=window.FB;
     if(MSG.uid===u.uid&&MSG.ready)return;MSG.uid=u.uid;
     try{await ensureProfile()}catch(e){msgStatus(tr('Connexion impossible pour le moment.'));return}
     listen();MSG.ready=true;renderMsgUI();
-    if(pendingInvite){document.querySelector(".nav button[data-panel='friends']").click();addFriendByCode(pendingInvite)}})}
+    if(pendingInvite){document.querySelector(".nav button[data-panel='friends']").click();addFriendByCode(pendingInvite)}
+    else if(recvCode)autoFriend(recvCode)})}
+// Une phrase reçue par lien rend ami avec l'expéditeur (sauf s'il est bloqué ou déjà ami)
+async function autoFriend(code){const F=window.FB;try{const s=await F.getDoc(F.doc(F.db,'codes',code));if(!s.exists())return;const u=s.data().uid;if(u===MSG.uid)return;
+  try{if((await F.getDoc(F.doc(F.db,'users',MSG.uid,'blocked',u))).exists())return}catch(e){}
+  try{if((await F.getDoc(F.doc(F.db,'users',MSG.uid,'friends',u))).exists())return}catch(e){}
+  await addFriendByCode(code)}catch(e){}}
 async function ensureProfile(){const F=window.FB,ref=F.doc(F.db,'users',MSG.uid);
   const snap=await F.getDoc(ref);
   if(snap.exists()&&snap.data().code){MSG.code=snap.data().code;MSG.name=snap.data().name;if(MSG.name!==myNm())syncName();return}
