@@ -393,6 +393,7 @@ function gcFlush(){if(!window.goatcounter||!window.goatcounter.count){setTimeout
 (function(){const today=new Date().toISOString().slice(0,10);
   if(!gcLocal('gc-device',null)){gcSet('gc-device',Math.random().toString(36).slice(2,6));track('nouvel-appareil')}
   if(gcLocal('gc-day','')!==today){gcSet('gc-day',today);track('appareil-actif-du-jour')}
+  {const now=Date.now(),last=+gcLocal('gc-visit',0);if(now-last>30*60*1000){gcSet('gc-visit',String(now));track('visite/'+gcLocal('gc-device','xxxx'))}}
   const h=location.hash,ref=document.referrer,ua=navigator.userAgent;
   let src='direct';
   if(/^#ami=/.test(h))src='invitation';else if(/^#m=/.test(h))src='phrase-recue';
