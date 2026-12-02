@@ -1,5 +1,5 @@
-const P="touche-",C=P+"4.5";
-const FILES=["./","index.html","manifest.json","icon-192.png","icon-512.png"];
+const P="touche-",C=P+"4.6";
+const FILES=["./","index.html","manifest.json","icon-192.png","icon-512.png","jsqr.js"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))))});
 // On ne supprime que les anciens caches de CETTE appli (les autres applis du même site github.io sont épargnées)
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
