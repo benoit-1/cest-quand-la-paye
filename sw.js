@@ -1,4 +1,4 @@
-const P="touche-",C=P+"4.8";
+const P="touche-",C=P+"4.9";
 const FILES=["./","index.html","manifest.json","icon-192.png","icon-512.png","jsqr.js"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))))});
 // On ne supprime que les anciens caches de CETTE appli (les autres applis du meme site github.io sont epargnees)
