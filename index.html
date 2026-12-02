@@ -539,7 +539,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.8';const APP_DATE='2026-12-02';
+const APP_VERSION='4.9';const APP_DATE='2026-12-02';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -1200,7 +1200,7 @@ function qsRender(){const L=$('qsPhrases');L.textContent='';const list=qsMode===
     const b=document.createElement('button');b.className='primary';b.textContent=tr('\ud83d\udc6f Ajouter un ami');b.onclick=()=>{qsClose();document.querySelector(".nav button[data-panel='friends']").click();setTimeout(()=>$('friendCode').scrollIntoView({block:'center',behavior:'smooth'}),200)};F.append(p,b)}
   else MSG.friends.forEach(f=>{const b=document.createElement('button');b.className='primary';b.textContent='\ud83d\udc8c '+f.name;
     b.onclick=async()=>{const own=$('qsText').value.trim(),t=own||qsSel;if(!t){$('qsStatus').textContent=tr('Choisis d\u2019abord une phrase \ud83d\udc46');return}
-      if(own){if(!LOVE_ALL.has(own))addPhrase(own);$('qsText').value='';qsSel=own}
+      if(own){$('qsText').value='';qsSel=own}
       if(await sendDirect(f,t,b)){$('qsStatus').textContent='\u2705 '+tr('Envoy\u00e9 \u00e0 ')+f.name+' !';setTimeout(()=>{qsClose();document.querySelector(".nav button[data-panel='home']").click();window.scrollTo({top:0,behavior:'smooth'})},1300)}};F.append(b)});
   const n=MSG.ready?unseenCount():0;$('qsInbox').classList.toggle('hidden',!n);if(n)$('qsInbox').textContent='\ud83d\udcec '+n+' '+(n>1?tr('phrases re\u00e7ues \u2014 les voir'):tr('phrase re\u00e7ue \u2014 la voir'))}
 function qsOpen(){qsMode='fun';$('qsTabFun').classList.add('sel');$('qsTabLove').classList.remove('sel');document.querySelector('.qs').classList.remove('love');qsSel=null;$('qsStatus').textContent='';$('qsText').value='';$('qsText').style.height='';qsRender();$('quickModal').classList.remove('hidden')}
@@ -1210,7 +1210,7 @@ $('quickModal').addEventListener('click',e=>{if(e.target.id==='quickModal')qsClo
 function qsFit(){const t=$('qsText');if(!t.offsetParent)return;t.style.height='auto';t.style.height=t.scrollHeight+4+'px'}
 $('qsText').addEventListener('input',()=>{qsFit();const has=!!$('qsText').value.trim();if(has){qsSel=null;document.querySelectorAll('.qs-ph.sel').forEach(x=>x.classList.remove('sel'))}$('qsText').classList.toggle('sel',has)});
 $('qsIdea').onclick=()=>{$('qsText').value=pick(qsMode==='love'?LP(LOVE):IDEAS);qsSel=null;qsRender();qsFit()};
-$('qsOther').onclick=()=>{const t=$('qsText').value.trim()||qsSel;if(!t){$('qsStatus').textContent=tr('Choisis d\u2019abord une phrase \ud83d\udc46');return}if($('qsText').value.trim())addPhrase(t);qsClose();openSend(t)};
+$('qsOther').onclick=()=>{const t=$('qsText').value.trim()||qsSel;if(!t){$('qsStatus').textContent=tr('Choisis d\u2019abord une phrase \ud83d\udc46');return}qsClose();openSend(t)};
 $('qsInbox').onclick=()=>{qsClose();document.querySelector(".nav button[data-panel='friends']").click();setTimeout(()=>{const e=$('inboxList');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},200)};
 
 // --- Conversation avec un ami (comme sur les t\u00e9l\u00e9phones)
