@@ -539,7 +539,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.7';const APP_DATE='2026-12-01';
+const APP_VERSION='4.8';const APP_DATE='2026-12-02';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -1361,7 +1361,7 @@ $('keyScan').onclick=()=>{scanFor='key';scanStart()};
 $('obHave').onclick=()=>{try{$('obSkip').click()}catch(e){}document.querySelector(".nav button[data-panel='settingsPanel']").click();$('keyRestore').open=true;setTimeout(()=>{$('keyBox').scrollIntoView({block:'center',behavior:'smooth'});$('keyIn').focus()},350)};
 
 // --- Notifications push (serveur Cloudflare). Laisser PUSH_URL vide d\u00e9sactive simplement les notifications.
-const PUSH_URL='';
+const PUSH_URL='https://je-touche-push.repasmanager.workers.dev';
 // la cl\u00e9 publique est pr\u00e9par\u00e9e d'avance : sur iPhone, l'abonnement doit suivre de pr\u00e8s le toucher de l'utilisateur
 async function pushPrefetch(){try{if(PUSH_URL&&!store.get('touche-vapid','')){const k=(await (await fetch(PUSH_URL+'/vapid')).json()).key;if(k)store.set('touche-vapid',k)}}catch(e){}}
 async function pushToken(){try{return await window.FB.auth.currentUser.getIdToken()}catch(e){return null}}
