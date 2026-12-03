@@ -144,6 +144,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .qr-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}.qr-row button{padding:9px 14px;font-size:.9rem}
 .qr-box{background:#fff;border-radius:18px;padding:14px;margin:14px auto 6px;width:min(72vw,280px);aspect-ratio:1}.qr-box svg{width:100%;height:100%;display:block}
 .pays{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}.pay-chip{background:#2a1020;border:1px solid #7a3456;border-radius:99px;padding:7px 12px;font-size:.85rem;font-weight:700;color:#fff0f5;cursor:pointer}.pay-chip.on{background:linear-gradient(90deg,#ff4f96,#d61658);border-color:transparent}.pay-chip b{color:#ffc857}.pay-chip.on b{color:#fff}.pay-add{background:none;border:1px dashed #7a3456;color:#d0a4b8}
+.recv-inv{display:block;width:100%;margin-top:14px;background:#2a1020;border:1px dashed #ff4f96;color:#fff0f5;border-radius:16px;padding:12px 14px;font-size:.92rem;line-height:1.35}.recv-inv b{color:#ffc857;white-space:nowrap}
 .pp-title{text-align:center;margin:10px 0 4px;font-size:1.15rem}#payModal .sheet{max-height:92vh;overflow:auto}#payModal .replay{display:block;margin:12px auto 0}
 .pay-rows{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.pay-row{display:flex;gap:8px;align-items:center}.pay-row-name{flex:1;text-align:left;background:#24101c;border:1px solid #7a3456;color:#fff0f5;border-radius:14px;padding:11px 13px;font-weight:700}.pay-row.on .pay-row-name{border-color:#ff4f96;box-shadow:0 0 0 2px #ff4f9644}.pay-row-del{background:#3a0d1c;border:1px solid #7a3456;color:#ffd0dc;border-radius:12px;padding:10px 12px;font-weight:700}.pay-addbtn{width:100%;margin-bottom:6px}
 .qr-tip{background:#2a1020;border:1px solid #7a3456;border-radius:14px;padding:10px 12px;margin:-4px 0 14px;font-size:.85rem;line-height:1.4;color:var(--txt);text-align:left}
@@ -531,6 +532,7 @@ main{transition:opacity .6s}
       <button class="secondary" id="recvHome">&#127968; Accueil</button>
     </div>
     <p class="result" id="recvStatus"></p>
+    <button class="recv-inv hidden" id="recvInv">&#128075; <span id="recvInvName">Un pote</span> <span id="recvInvTxt">veut &#234;tre ton ami.</span> <b>Ajouter &#8594;</b></button>
   </div>
 </div>
 
@@ -611,7 +613,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.11';const APP_DATE='2026-12-02';
+const APP_VERSION='4.12';const APP_DATE='2026-12-02';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -746,6 +748,10 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
+Object.assign(I18N.en.ui,{"Un pote": "A buddy", "veut \u00eatre ton ami.": "wants to be your friend.", "Ajouter \u2192": "Add \u2192"});
+Object.assign(I18N.es.ui,{"Un pote": "Un colega", "veut \u00eatre ton ami.": "quiere ser tu amigo.", "Ajouter \u2192": "A\u00f1adir \u2192"});
+Object.assign(I18N.he.ui,{"Un pote": "\u05d7\u05d1\u05e8", "veut \u00eatre ton ami.": "\u05e8\u05d5\u05e6\u05d4 \u05dc\u05d4\u05d9\u05d5\u05ea \u05d4\u05d7\u05d1\u05e8 \u05e9\u05dc\u05da.", "Ajouter \u2192": "\u05d4\u05d5\u05e1\u05e3 \u2190"});
+Object.assign(I18N.nl.ui,{"Un pote": "Een maat", "veut \u00eatre ton ami.": "wil je vriend zijn.", "Ajouter \u2192": "Toevoegen \u2192"});
 Object.assign(I18N.en.ui,{"\u2795 Nouveau versement": "\u2795 New payment", "Quel versement veux-tu ajouter ?": "Which payment do you want to add?", "Ton versement tombe quand ?": "When does it arrive?", "Ajouter \u2713": "Add \u2713", "\u2190 Changer de type": "\u2190 Change type", "Annuler": "Cancel"});
 Object.assign(I18N.es.ui,{"\u2795 Nouveau versement": "\u2795 Nuevo pago", "Quel versement veux-tu ajouter ?": "\u00bfQu\u00e9 pago quieres a\u00f1adir?", "Ton versement tombe quand ?": "\u00bfCu\u00e1ndo llega?", "Ajouter \u2713": "A\u00f1adir \u2713", "\u2190 Changer de type": "\u2190 Cambiar de tipo", "Annuler": "Cancelar"});
 Object.assign(I18N.he.ui,{"\u2795 Nouveau versement": "\u2795 \u05ea\u05e9\u05dc\u05d5\u05dd \u05d7\u05d3\u05e9", "Quel versement veux-tu ajouter ?": "\u05d0\u05d9\u05d6\u05d4 \u05ea\u05e9\u05dc\u05d5\u05dd \u05dc\u05d4\u05d5\u05e1\u05d9\u05e3?", "Ton versement tombe quand ?": "\u05de\u05ea\u05d9 \u05d4\u05d5\u05d0 \u05de\u05d2\u05d9\u05e2?", "Ajouter \u2713": "\u05d4\u05d5\u05e1\u05e3 \u2713", "\u2190 Changer de type": "\u2190 \u05e9\u05e0\u05d4 \u05e1\u05d5\u05d2", "Annuler": "\u05d1\u05d9\u05d8\u05d5\u05dc"});
@@ -1190,8 +1196,12 @@ function startMessaging(){const F=window.FB;MSG.stage='compte';
     listen();MSG.ready=true;MSG.stage='ok';setTimeout(qrMini,0);pushPrefetch();setTimeout(()=>pushSubscribe(false),2500);renderMsgUI();
     if(pendingInvite){if(iosSafari())iosInvite(pendingInvite,()=>{document.querySelector(".nav button[data-panel='friends']").click();addFriendByCode(pendingInvite)});
       else{document.querySelector(".nav button[data-panel='friends']").click();addFriendByCode(pendingInvite)}}
-    else if(recvCode){if(iosSafari())setTimeout(()=>iosInvite(recvCode,()=>autoFriend(recvCode)),400);else autoFriend(recvCode)}
+    else if(recvCode){if(iosSafari())recvInvShow(recvCode);else autoFriend(recvCode)}
 })}
+// iPhone (Safari) : la phrase d'abord, l'invitation en petit bandeau dessous
+async function recvInvShow(code){const b=$('recvInv');$('recvInvName').textContent=tr('Un pote');b.classList.remove('hidden');
+  b.onclick=()=>{b.classList.add('hidden');$('recvModal').classList.add('hidden');iosInvite(code,()=>autoFriend(code))};
+  try{const F=window.FB,d=await F.getDoc(F.doc(F.db,'codes',code));if(d.exists()&&d.data().name)$('recvInvName').textContent=d.data().name}catch(e){}}
 // Une phrase re\u00e7ue par lien rend ami avec l'exp\u00e9diteur (sauf s'il est bloqu\u00e9 ou d\u00e9j\u00e0 ami)
 async function autoFriend(code){const F=window.FB;try{const s=await F.getDoc(F.doc(F.db,'codes',code));if(!s.exists())return;const u=s.data().uid;if(u===MSG.uid)return;
   try{if((await F.getDoc(F.doc(F.db,'users',MSG.uid,'blocked',u))).exists())return}catch(e){}
