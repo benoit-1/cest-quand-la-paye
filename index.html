@@ -144,6 +144,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .qr-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}.qr-row button{padding:9px 14px;font-size:.9rem}
 .qr-box{background:#fff;border-radius:18px;padding:14px;margin:14px auto 6px;width:min(72vw,280px);aspect-ratio:1}.qr-box svg{width:100%;height:100%;display:block}
 .pays{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}.pay-chip{background:#2a1020;border:1px solid #7a3456;border-radius:99px;padding:7px 12px;font-size:.85rem;font-weight:700;color:#fff0f5;cursor:pointer}.pay-chip.on{background:linear-gradient(90deg,#ff4f96,#d61658);border-color:transparent}.pay-chip b{color:#ffc857}.pay-chip.on b{color:#fff}.pay-add{background:none;border:1px dashed #7a3456;color:#d0a4b8}
+.pp-title{text-align:center;margin:10px 0 4px;font-size:1.15rem}#payModal .sheet{max-height:92vh;overflow:auto}#payModal .replay{display:block;margin:12px auto 0}
 .pay-rows{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.pay-row{display:flex;gap:8px;align-items:center}.pay-row-name{flex:1;text-align:left;background:#24101c;border:1px solid #7a3456;color:#fff0f5;border-radius:14px;padding:11px 13px;font-weight:700}.pay-row.on .pay-row-name{border-color:#ff4f96;box-shadow:0 0 0 2px #ff4f9644}.pay-row-del{background:#3a0d1c;border:1px solid #7a3456;color:#ffd0dc;border-radius:12px;padding:10px 12px;font-weight:700}.pay-addbtn{width:100%;margin-bottom:6px}
 .qr-tip{background:#2a1020;border:1px solid #7a3456;border-radius:14px;padding:10px 12px;margin:-4px 0 14px;font-size:.85rem;line-height:1.4;color:var(--txt);text-align:left}
 .qr-code{font:800 1.6rem/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;color:#ffd166;margin-top:6px}
@@ -424,6 +425,42 @@ main{transition:opacity .6s}
     <div class="chat-in"><textarea id="chatText" maxlength="200" rows="1" placeholder="&#201;cris ta phrase&#8230;"></textarea><button class="primary" id="chatSend" aria-label="Envoyer">&#10148;</button></div>
   </div>
 </div>
+<div class="modal hidden" id="payModal" role="dialog" aria-label="Nouveau versement">
+  <div class="sheet">
+    <div class="eyebrow center">&#10133; Nouveau versement</div>
+    <div id="ppStep1">
+      <h3 class="pp-title">Quel versement veux-tu ajouter ?</h3>
+      <div class="ob-choices" id="ppProfiles">
+        <button class="ob-choice" data-profile="salaire">&#128188; Salaire</button>
+        <button class="ob-choice" data-profile="retraite">&#127749; Retraite / pension</button>
+        <button class="ob-choice" data-profile="chomage">&#129534; Allocation ch&#244;mage</button>
+        <button class="ob-choice" data-profile="rsa">&#129309; RSA</button>
+        <button class="ob-choice" data-profile="caf">&#127969; Aides de la CAF</button>
+        <button class="ob-choice" data-profile="bourse">&#127891; Bourse &#233;tudiante</button>
+        <button class="ob-choice" data-profile="virement">&#128184; Virement / aide</button>
+        <button class="ob-choice" data-profile="facture">&#129489;&#8205;&#128187; R&#232;glement client</button>
+        <button class="ob-choice" data-profile="autre">&#10024; Autre versement</button>
+      </div>
+    </div>
+    <div id="ppStep2" class="hidden">
+      <h3 class="pp-title" id="ppWhat"></h3>
+      <p class="tagline center">Ton versement tombe quand ?</p>
+      <div class="ob-choices" id="ppModes">
+        <button class="ob-choice" data-v="last">Le dernier jour de semaine du mois</button>
+        <button class="ob-choice" data-v="fixed">Un jour fixe</button>
+      </div>
+      <div class="ob-form hidden" id="ppFixed">
+        <label for="ppDay">Quel jour du mois ?</label>
+        <input type="number" id="ppDay" min="1" max="31" value="5">
+        <label for="ppShift">Si &#231;a tombe un week-end</label>
+        <select id="ppShift"><option value="before">Le vendredi d'avant</option><option value="after">Le lundi d'apr&#232;s</option></select>
+      </div>
+      <button class="primary" id="ppOk" style="width:100%;margin-top:18px">Ajouter &#10003;</button>
+      <button class="replay" id="ppBack">&#8592; Changer de type</button>
+    </div>
+    <button class="replay" id="ppCancel">Annuler</button>
+  </div>
+</div>
 <div class="modal hidden" id="qrModal" role="dialog" aria-label="Mon QR code">
   <div class="sheet center">
     <div class="eyebrow">&#128307; Mon QR code</div>
@@ -574,7 +611,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.10';const APP_DATE='2026-12-02';
+const APP_VERSION='4.11';const APP_DATE='2026-12-02';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -709,6 +746,10 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
+Object.assign(I18N.en.ui,{"\u2795 Nouveau versement": "\u2795 New payment", "Quel versement veux-tu ajouter ?": "Which payment do you want to add?", "Ton versement tombe quand ?": "When does it arrive?", "Ajouter \u2713": "Add \u2713", "\u2190 Changer de type": "\u2190 Change type", "Annuler": "Cancel"});
+Object.assign(I18N.es.ui,{"\u2795 Nouveau versement": "\u2795 Nuevo pago", "Quel versement veux-tu ajouter ?": "\u00bfQu\u00e9 pago quieres a\u00f1adir?", "Ton versement tombe quand ?": "\u00bfCu\u00e1ndo llega?", "Ajouter \u2713": "A\u00f1adir \u2713", "\u2190 Changer de type": "\u2190 Cambiar de tipo", "Annuler": "Cancelar"});
+Object.assign(I18N.he.ui,{"\u2795 Nouveau versement": "\u2795 \u05ea\u05e9\u05dc\u05d5\u05dd \u05d7\u05d3\u05e9", "Quel versement veux-tu ajouter ?": "\u05d0\u05d9\u05d6\u05d4 \u05ea\u05e9\u05dc\u05d5\u05dd \u05dc\u05d4\u05d5\u05e1\u05d9\u05e3?", "Ton versement tombe quand ?": "\u05de\u05ea\u05d9 \u05d4\u05d5\u05d0 \u05de\u05d2\u05d9\u05e2?", "Ajouter \u2713": "\u05d4\u05d5\u05e1\u05e3 \u2713", "\u2190 Changer de type": "\u2190 \u05e9\u05e0\u05d4 \u05e1\u05d5\u05d2", "Annuler": "\u05d1\u05d9\u05d8\u05d5\u05dc"});
+Object.assign(I18N.nl.ui,{"\u2795 Nouveau versement": "\u2795 Nieuwe betaling", "Quel versement veux-tu ajouter ?": "Welke betaling wil je toevoegen?", "Ton versement tombe quand ?": "Wanneer komt ze?", "Ajouter \u2713": "Toevoegen \u2713", "\u2190 Changer de type": "\u2190 Ander soort", "Annuler": "Annuleren"});
 Object.assign(I18N.en.ui,{"\ud83d\udcbc Salaire": "\ud83d\udcbc Pay", "\ud83c\udf05 Retraite": "\ud83c\udf05 Pension", "\ud83e\uddfe Ch\u00f4mage": "\ud83e\uddfe Benefit", "\ud83e\udd1d RSA": "\ud83e\udd1d Assistance", "\ud83c\udfe1 CAF": "\ud83c\udfe1 Family benefit", "\ud83c\udf93 Bourse": "\ud83c\udf93 Grant", "\ud83d\udcb8 Virement": "\ud83d\udcb8 Transfer", "\ud83e\uddd1\u200d\ud83d\udcbb Client": "\ud83e\uddd1\u200d\ud83d\udcbb Client", "\u2728 Versement": "\u2728 Payment", " j": " d", "\uff0b Ajouter un versement": "\uff0b Add a payment", "\ud83d\udcb0 Mes versements": "\ud83d\udcb0 My payments", "Prochains versements : ": "Next payments: ", "Nouveau versement : choisis le type et la date, puis enregistre \ud83d\udcbe": "New payment: choose the type and date, then save \ud83d\udcbe", "Supprimer ?": "Delete?"});
 Object.assign(I18N.es.ui,{"\ud83d\udcbc Salaire": "\ud83d\udcbc Sueldo", "\ud83c\udf05 Retraite": "\ud83c\udf05 Pensi\u00f3n", "\ud83e\uddfe Ch\u00f4mage": "\ud83e\uddfe Paro", "\ud83e\udd1d RSA": "\ud83e\udd1d Ayuda", "\ud83c\udfe1 CAF": "\ud83c\udfe1 Ayuda familiar", "\ud83c\udf93 Bourse": "\ud83c\udf93 Beca", "\ud83d\udcb8 Virement": "\ud83d\udcb8 Transferencia", "\ud83e\uddd1\u200d\ud83d\udcbb Client": "\ud83e\uddd1\u200d\ud83d\udcbb Cliente", "\u2728 Versement": "\u2728 Pago", " j": " d", "\uff0b Ajouter un versement": "\uff0b A\u00f1adir un pago", "\ud83d\udcb0 Mes versements": "\ud83d\udcb0 Mis pagos", "Prochains versements : ": "Pr\u00f3ximos pagos: ", "Nouveau versement : choisis le type et la date, puis enregistre \ud83d\udcbe": "Nuevo pago: elige el tipo y la fecha, y guarda \ud83d\udcbe", "Supprimer ?": "\u00bfBorrar?"});
 Object.assign(I18N.he.ui,{"\ud83d\udcbc Salaire": "\ud83d\udcbc \u05de\u05e9\u05db\u05d5\u05e8\u05ea", "\ud83c\udf05 Retraite": "\ud83c\udf05 \u05e4\u05e0\u05e1\u05d9\u05d4", "\ud83e\uddfe Ch\u00f4mage": "\ud83e\uddfe \u05d0\u05d1\u05d8\u05dc\u05d4", "\ud83e\udd1d RSA": "\ud83e\udd1d \u05d4\u05d1\u05d8\u05d7\u05ea \u05d4\u05db\u05e0\u05e1\u05d4", "\ud83c\udfe1 CAF": "\ud83c\udfe1 \u05e7\u05e6\u05d1\u05d4", "\ud83c\udf93 Bourse": "\ud83c\udf93 \u05de\u05dc\u05d2\u05d4", "\ud83d\udcb8 Virement": "\ud83d\udcb8 \u05d4\u05e2\u05d1\u05e8\u05d4", "\ud83e\uddd1\u200d\ud83d\udcbb Client": "\ud83e\uddd1\u200d\ud83d\udcbb \u05dc\u05e7\u05d5\u05d7", "\u2728 Versement": "\u2728 \u05ea\u05e9\u05dc\u05d5\u05dd", " j": " \u05d9\u05de\u05f3", "\uff0b Ajouter un versement": "\uff0b \u05d4\u05d5\u05e1\u05e3 \u05ea\u05e9\u05dc\u05d5\u05dd", "\ud83d\udcb0 Mes versements": "\ud83d\udcb0 \u05d4\u05ea\u05e9\u05dc\u05d5\u05de\u05d9\u05dd \u05e9\u05dc\u05d9", "Prochains versements : ": "\u05d4\u05ea\u05e9\u05dc\u05d5\u05de\u05d9\u05dd \u05d4\u05d1\u05d0\u05d9\u05dd: ", "Nouveau versement : choisis le type et la date, puis enregistre \ud83d\udcbe": "\u05ea\u05e9\u05dc\u05d5\u05dd \u05d7\u05d3\u05e9: \u05d1\u05d7\u05e8/\u05d9 \u05e1\u05d5\u05d2 \u05d5\u05ea\u05d0\u05e8\u05d9\u05da, \u05d5\u05d0\u05d6 \u05e9\u05de\u05d5\u05e8/\u05d9 \ud83d\udcbe", "Supprimer ?": "\u05dc\u05de\u05d7\u05d5\u05e7?"});
@@ -767,10 +808,21 @@ function renderPayRows(){const box=$('payRows');if(!box)return;box.textContent='
         payList=payList.filter(x=>x.id!==p.id);delete paidMap[p.id];if(paySel===p.id)paySel=null;saveList();payEdit(payList[0].id);render();try{saveBackup()}catch(e){}};r.appendChild(d)}
     box.appendChild(r)});
   $('payAddBtn').classList.toggle('hidden',payList.length>=PAY_MAX)}
-function payAdd(){if(payList.length>=PAY_MAX)return;const used=new Set(payList.map(p=>p.profile));const prof=['caf','salaire','virement','autre'].find(x=>!used.has(x))||'autre';
-  const id='p'+Date.now().toString(36);payList.push({id,profile:prof,mode:'fixed',day:prof==='caf'?5:28,shift:'before'});saveList();paySel=null;
-  const nb=document.querySelector(".nav button[data-panel='settingsPanel']");if(nb)nb.click();payEdit(id);render();
-  $('saved').textContent=tr('Nouveau versement : choisis le type et la date, puis enregistre \ud83d\udcbe');setTimeout(()=>$('profile').scrollIntoView({block:'center',behavior:'smooth'}),60);track('versement-ajoute')}
+let ppProf=null,ppMode='fixed';
+function payAdd(){if(payList.length>=PAY_MAX)return;ppProf=null;ppMode='fixed';$('ppStep1').classList.remove('hidden');$('ppStep2').classList.add('hidden');
+  $('ppProfiles').querySelectorAll('.ob-choice').forEach(b=>b.classList.remove('sel'));$('payModal').classList.remove('hidden')}
+function ppModeSet(m){ppMode=m;$('ppModes').querySelectorAll('.ob-choice').forEach(b=>b.classList.toggle('sel',b.dataset.v===m));$('ppFixed').classList.toggle('hidden',m!=='fixed')}
+$('ppProfiles').onclick=e=>{const b=e.target.closest('.ob-choice');if(!b)return;ppProf=b.dataset.profile;
+  $('ppProfiles').querySelectorAll('.ob-choice').forEach(x=>x.classList.toggle('sel',x===b));
+  $('ppWhat').textContent=b.textContent;$('ppDay').value=ppProf==='caf'?5:ppProf==='retraite'?9:28;$('ppShift').value='before';ppModeSet(ppProf==='salaire'?'last':'fixed');
+  setTimeout(()=>{$('ppStep1').classList.add('hidden');$('ppStep2').classList.remove('hidden')},180)};
+$('ppModes').onclick=e=>{const b=e.target.closest('.ob-choice');if(b)ppModeSet(b.dataset.v)};
+$('ppBack').onclick=()=>{$('ppStep2').classList.add('hidden');$('ppStep1').classList.remove('hidden')};
+$('ppCancel').onclick=()=>$('payModal').classList.add('hidden');
+$('payModal').onclick=e=>{if(e.target===$('payModal'))$('payModal').classList.add('hidden')};
+$('ppOk').onclick=()=>{if(!ppProf||payList.length>=PAY_MAX)return;const id='p'+Date.now().toString(36);
+  payList.push({id,profile:ppProf,mode:ppMode,day:Math.min(31,Math.max(1,+$('ppDay').value||28)),shift:$('ppShift').value});saveList();paySel=id;
+  $('payModal').classList.add('hidden');render();try{saveBackup()}catch(e){}track('versement-ajoute')}
 function working(d){const w=d.getDay();return LANG==='he'?(w!=5&&w!=6):(w!=0&&w!=6)}
 function payday(y,m,c=cfg){let last=new Date(y,m+1,0).getDate(),d=c.mode==="last"?new Date(y,m,last):new Date(y,m,Math.min(Math.max(1,+c.day||1),last)),step=c.mode==="last"||c.shift==="before"?-1:1;while(!working(d))d.setDate(d.getDate()+step);return d}
 function render(){pickCurrent();let now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),next=nextOf(cfg).d;let prev=payday(next.getFullYear(),next.getMonth()-1),n=Math.round((next-today)/86400000),total=Math.max(1,Math.round((next-prev)/86400000)),pct=n===0?100:Math.round((1-n/total)*100);$('days').textContent=n===0?'\ud83c\udf89':n;$('unit').textContent=n===0?tr('C\u2019est aujourd\u2019hui !'):n===1?tr('jour'):tr('jours');$('date').textContent=next.toLocaleDateString(LOCALE(),{weekday:'long',day:'numeric',month:'long'});$('progress').style.width=pct+'%';$('percent').textContent=pct+tr(' % du chemin parcouru');const labels={salaire:'Prochain salaire dans\u2026',bourse:'Prochaine bourse dans\u2026',retraite:'Prochaine pension dans\u2026',chomage:'Prochaine allocation ch\u00f4mage dans\u2026',rsa:'Prochain RSA dans\u2026',caf:'Prochaine aide CAF dans\u2026',virement:'Prochain virement dans\u2026',facture:'Prochain r\u00e8glement client dans\u2026',autre:'Prochain versement dans\u2026'};{const LB=LBL()||labels;$('payLabel').textContent=LB[cfg.profile]||LB.autre}$('mainMessage').textContent=msgs()[n%msgs().length];$('calendarInfo').textContent=payList.length>1?tr('Prochains versements : ')+payList.map(p=>({p,x:nextOf(p)})).sort((a,b)=>a.x.n-b.x.n).map(({p,x})=>payShort(p)+' : '+x.d.toLocaleDateString(LOCALE(),{weekday:'long',day:'numeric',month:'long'})).join(' \u00b7 ')+'.':tr('Date estim\u00e9e du prochain versement : ')+$('date').textContent+'.';let idx=Math.floor((Date.now()-new Date(now.getFullYear(),0,1))/86400000)%sayings.length;showQuote(idx);setParty(n===0);if(isPaid()){$('payLabel').textContent=tr('Versement re\u00e7u \u2705 Prochain dans\u2026')}renderPays();renderPayRows()}
