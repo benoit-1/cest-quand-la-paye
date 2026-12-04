@@ -146,6 +146,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .pays{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}.pay-chip{background:#2a1020;border:1px solid #7a3456;border-radius:99px;padding:7px 12px;font-size:.85rem;font-weight:700;color:#fff0f5;cursor:pointer}.pay-chip.on{background:linear-gradient(90deg,#ff4f96,#d61658);border-color:transparent}.pay-chip b{color:#ffc857}.pay-chip.on b{color:#fff}.pay-add{background:none;border:1px dashed #7a3456;color:#d0a4b8}
 .recv-inv{display:block;width:100%;margin-top:14px;background:#2a1020;border:1px dashed #ff4f96;color:#fff0f5;border-radius:16px;padding:12px 14px;font-size:.92rem;line-height:1.35}.recv-inv b{color:#ffc857;white-space:nowrap}
 .paste-btn{width:100%;margin-top:8px}.ii-ok{color:#5dff9b;font-weight:800;margin:14px 0 4px}
+.inv-band{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2a1020;border:1px solid #ff4f96;border-radius:18px;padding:12px 14px;margin:0 0 14px;text-align:left;box-shadow:0 8px 24px #ff4f9633}.inv-acts{display:flex;gap:6px;flex-shrink:0}.inv-acts .primary{padding:9px 14px;font-size:.9rem}.inv-x{background:none;border:0;color:#d0a4b8;font-size:1.1rem;padding:6px}
 .pp-title{text-align:center;margin:10px 0 4px;font-size:1.15rem}#payModal .sheet{max-height:92vh;overflow:auto}#payModal .replay{display:block;margin:12px auto 0}
 .pay-rows{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.pay-row{display:flex;gap:8px;align-items:center}.pay-row-name{flex:1;text-align:left;background:#24101c;border:1px solid #7a3456;color:#fff0f5;border-radius:14px;padding:11px 13px;font-weight:700}.pay-row.on .pay-row-name{border-color:#ff4f96;box-shadow:0 0 0 2px #ff4f9644}.pay-row-del{background:#3a0d1c;border:1px solid #7a3456;color:#ffd0dc;border-radius:12px;padding:10px 12px;font-weight:700}.pay-addbtn{width:100%;margin-bottom:6px}
 .qr-tip{background:#2a1020;border:1px solid #7a3456;border-radius:14px;padding:10px 12px;margin:-4px 0 14px;font-size:.85rem;line-height:1.4;color:var(--txt);text-align:left}
@@ -279,6 +280,8 @@ main{transition:opacity .6s}
 <section id="home" class="panel active">
   <div class="card count">
     <div class="party-banner" aria-hidden="true">&#128184; C&#8217;EST LE JOUR J ! &#128184;</div>
+    <div class="inv-band hidden" id="invBand"><span>&#128075; <b id="invBandName"></b> <span id="invBandTxt">veut &#234;tre ton ami.</span></span>
+      <span class="inv-acts"><button class="primary" id="invBandOk">&#10003; Accepter</button><button class="inv-x" id="invBandNo" aria-label="Non merci">&#10005;</button></span></div>
     <div class="pays" id="pays"></div>
     <div class="eyebrow" id="payLabel">Prochaine paye dans&#8230;</div>
     <div class="big" id="days">&#8212;</div>
@@ -589,6 +592,7 @@ main{transition:opacity .6s}
         <p class="tagline">Ce que l'appli garde en ligne : ton pr&#233;nom, ton code ami et la liste de tes amis. Si tu cr&#233;es une cl&#233; de sauvegarde, elle garde aussi une copie de tes r&#233;glages et de tes phrases.</p>
         <p class="tagline">Tes messages ne restent sur le serveur que le temps d'arriver : ils sont effac&#233;s d&#232;s que ton ami les re&#231;oit, puis gard&#233;s 7 jours sur son t&#233;l&#233;phone.</p>
         <p class="tagline">Ta date de versement et tes r&#233;glages restent sur ton t&#233;l&#233;phone.</p>
+        <p class="tagline">Invitation ouverte sur iPhone : pour la retrouver dans l&#8217;appli, le serveur de notifications garde 30 minutes une empreinte brouill&#233;e de ta connexion Internet (jamais l&#8217;adresse elle-m&#234;me), puis l&#8217;efface.</p>
         <p class="tagline">H&#233;bergement : Google Firebase (serveurs en Europe, &#224; Paris), Cloudflare pour les notifications (il ne voit jamais le texte des phrases) et GitHub pour le site.</p>
         <p class="tagline">Statistiques : GoatCounter compte les visites sans cookie ni publicit&#233;, avec un num&#233;ro au hasard qui ne dit pas qui tu es. Tes donn&#233;es ne sont jamais vendues ni partag&#233;es.</p>
         <p class="tagline">Tu peux tout effacer &#224; tout moment avec le bouton &#171; Supprimer mon compte &#187;.</p>
@@ -617,7 +621,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.13';const APP_DATE='2026-12-02';
+const APP_VERSION='4.14';const APP_DATE='2026-12-02';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -752,6 +756,10 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
+Object.assign(I18N.en.ui,{"\u2713 Accepter": "\u2713 Accept", "Invitation ouverte sur iPhone : pour la retrouver dans l\u2019appli, le serveur de notifications garde 30 minutes une empreinte brouill\u00e9e de ta connexion Internet (jamais l\u2019adresse elle-m\u00eame), puis l\u2019efface.": "Invitation opened on iPhone: to find it again in the app, the notification server keeps a scrambled fingerprint of your Internet connection for 30 minutes (never the address itself), then erases it."});
+Object.assign(I18N.es.ui,{"\u2713 Accepter": "\u2713 Aceptar", "Invitation ouverte sur iPhone : pour la retrouver dans l\u2019appli, le serveur de notifications garde 30 minutes une empreinte brouill\u00e9e de ta connexion Internet (jamais l\u2019adresse elle-m\u00eame), puis l\u2019efface.": "Invitaci\u00f3n abierta en iPhone: para encontrarla en la app, el servidor de notificaciones guarda 30 minutos una huella cifrada de tu conexi\u00f3n a Internet (nunca la direcci\u00f3n en s\u00ed) y luego la borra."});
+Object.assign(I18N.he.ui,{"\u2713 Accepter": "\u2713 \u05d0\u05d9\u05e9\u05d5\u05e8", "Invitation ouverte sur iPhone : pour la retrouver dans l\u2019appli, le serveur de notifications garde 30 minutes une empreinte brouill\u00e9e de ta connexion Internet (jamais l\u2019adresse elle-m\u00eame), puis l\u2019efface.": "\u05d4\u05d6\u05de\u05e0\u05d4 \u05e9\u05e0\u05e4\u05ea\u05d7\u05d4 \u05d1\u05d0\u05d9\u05d9\u05e4\u05d5\u05df: \u05db\u05d3\u05d9 \u05dc\u05de\u05e6\u05d5\u05d0 \u05d0\u05d5\u05ea\u05d4 \u05d1\u05d0\u05e4\u05dc\u05d9\u05e7\u05e6\u05d9\u05d4, \u05e9\u05e8\u05ea \u05d4\u05d4\u05ea\u05e8\u05d0\u05d5\u05ea \u05e9\u05d5\u05de\u05e8 30 \u05d3\u05e7\u05d5\u05ea \u05d8\u05d1\u05d9\u05e2\u05d4 \u05de\u05d5\u05e6\u05e4\u05e0\u05ea \u05e9\u05dc \u05d7\u05d9\u05d1\u05d5\u05e8 \u05d4\u05d0\u05d9\u05e0\u05d8\u05e8\u05e0\u05d8 \u05e9\u05dc\u05da (\u05d0\u05e3 \u05e4\u05e2\u05dd \u05dc\u05d0 \u05d0\u05ea \u05d4\u05db\u05ea\u05d5\u05d1\u05ea \u05e2\u05e6\u05de\u05d4), \u05d5\u05d0\u05d6 \u05de\u05d5\u05d7\u05e7 \u05d0\u05d5\u05ea\u05d4."});
+Object.assign(I18N.nl.ui,{"\u2713 Accepter": "\u2713 Accepteren", "Invitation ouverte sur iPhone : pour la retrouver dans l\u2019appli, le serveur de notifications garde 30 minutes une empreinte brouill\u00e9e de ta connexion Internet (jamais l\u2019adresse elle-m\u00eame), puis l\u2019efface.": "Uitnodiging geopend op iPhone: om ze in de app terug te vinden, bewaart de meldingenserver 30 minuten een versleutelde vingerafdruk van je internetverbinding (nooit het adres zelf) en wist die daarna."});
 Object.assign(I18N.en.ui,{"\ud83d\udccb Coller le code copi\u00e9": "\ud83d\udccb Paste the copied code", "\u2705 Code copi\u00e9 !": "\u2705 Code copied!", "Rien \u00e0 coller : demande son code \u00e0 ton ami et tape-le ci-dessus.": "Nothing to paste: ask your friend for their code and type it above."});
 Object.assign(I18N.es.ui,{"\ud83d\udccb Coller le code copi\u00e9": "\ud83d\udccb Pegar el c\u00f3digo copiado", "\u2705 Code copi\u00e9 !": "\u2705 \u00a1C\u00f3digo copiado!", "Rien \u00e0 coller : demande son code \u00e0 ton ami et tape-le ci-dessus.": "Nada que pegar: pide su c\u00f3digo a tu amigo y escr\u00edbelo arriba."});
 Object.assign(I18N.he.ui,{"\ud83d\udccb Coller le code copi\u00e9": "\ud83d\udccb \u05d4\u05d3\u05d1\u05e7 \u05d0\u05ea \u05d4\u05e7\u05d5\u05d3 \u05e9\u05d4\u05d5\u05e2\u05ea\u05e7", "\u2705 Code copi\u00e9 !": "\u2705 \u05d4\u05e7\u05d5\u05d3 \u05d4\u05d5\u05e2\u05ea\u05e7!", "Rien \u00e0 coller : demande son code \u00e0 ton ami et tape-le ci-dessus.": "\u05d0\u05d9\u05df \u05de\u05d4 \u05dc\u05d4\u05d3\u05d1\u05d9\u05e7: \u05d1\u05e7\u05e9/\u05d9 \u05de\u05d4\u05d7\u05d1\u05e8 \u05d0\u05ea \u05d4\u05e7\u05d5\u05d3 \u05d5\u05d4\u05e7\u05dc\u05d3/\u05d9 \u05d0\u05d5\u05ea\u05d5 \u05dc\u05de\u05e2\u05dc\u05d4."});
@@ -1208,13 +1216,22 @@ function startMessaging(){const F=window.FB;MSG.stage='compte';
     if(!u){try{await F.signInAnonymously(F.auth)}catch(e){msgStatus(tr('Connexion impossible pour le moment.'))}return}
     if(MSG.uid===u.uid&&MSG.ready)return;MSG.uid=u.uid;MSG.stage='profil';
     try{await ensureProfile()}catch(e){msgStatus(tr('Connexion impossible pour le moment.'));return}
-    listen();MSG.ready=true;MSG.stage='ok';setTimeout(qrMini,0);pushPrefetch();setTimeout(()=>pushSubscribe(false),2500);renderMsgUI();
-    if(pendingInvite){if(iosSafari())iosInvite(pendingInvite,()=>{document.querySelector(".nav button[data-panel='friends']").click();addFriendByCode(pendingInvite)});
+    listen();MSG.ready=true;MSG.stage='ok';setTimeout(qrMini,0);pushPrefetch();setTimeout(()=>pushSubscribe(false),2500);renderMsgUI();setTimeout(invPending,1200);
+    if(pendingInvite){if(iosSafari()){invitePost(pendingInvite);iosInvite(pendingInvite,()=>{document.querySelector(".nav button[data-panel='friends']").click();addFriendByCode(pendingInvite)})}
       else{document.querySelector(".nav button[data-panel='friends']").click();addFriendByCode(pendingInvite)}}
     else if(recvCode){if(iosSafari())recvInvShow(recvCode);else autoFriend(recvCode)}
 })}
+// Appli de l'\u00e9cran d'accueil : une invitation ouverte dans Safari il y a moins de 30 min ? (\u00ab l'appli se souvient \u00bb)
+async function invPending(){if(!PUSH_URL||!(matchMedia('(display-mode: standalone)').matches||navigator.standalone))return;
+  try{const t=await pushToken();if(!t)return;const r=await (await fetch(PUSH_URL+'/pending',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t})})).json();
+    const code=r&&r.code;if(!code||code===MSG.code)return;let seen=[];try{seen=JSON.parse(localStorage.getItem('touche-inv-seen')||'[]')}catch(e){}if(seen.includes(code))return;
+    const F=window.FB,d=await F.getDoc(F.doc(F.db,'codes',code));if(!d.exists())return;const u=d.data();if(u.uid===MSG.uid||MSG.friends.some(f=>f.id===u.uid))return;
+    const done=()=>{seen.push(code);try{localStorage.setItem('touche-inv-seen',JSON.stringify(seen.slice(-20)))}catch(e){}$('invBand').classList.add('hidden')};
+    $('invBandName').textContent=u.name||tr('Un pote');$('invBand').classList.remove('hidden');track('invitation-retrouvee');
+    $('invBandOk').onclick=()=>{done();addFriendByCode(code);try{confettiBurst(60)}catch(e){}};$('invBandNo').onclick=done}catch(e){}}
 // iPhone (Safari) : la phrase d'abord, l'invitation en petit bandeau dessous
-async function recvInvShow(code){const b=$('recvInv');$('recvInvName').textContent=tr('Un pote');b.classList.remove('hidden');
+function invitePost(code){if(!PUSH_URL||!/^[A-Z0-9]{6}$/.test(code))return;pushToken().then(t=>t&&fetch(PUSH_URL+'/invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t,code})})).catch(()=>{})}
+async function recvInvShow(code){invitePost(code);const b=$('recvInv');$('recvInvName').textContent=tr('Un pote');b.classList.remove('hidden');
   b.onclick=()=>{b.classList.add('hidden');$('recvModal').classList.add('hidden');iosInvite(code,()=>autoFriend(code))};
   try{const F=window.FB,d=await F.getDoc(F.doc(F.db,'codes',code));if(d.exists()&&d.data().name)$('recvInvName').textContent=d.data().name}catch(e){}}
 // Une phrase re\u00e7ue par lien rend ami avec l'exp\u00e9diteur (sauf s'il est bloqu\u00e9 ou d\u00e9j\u00e0 ami)
