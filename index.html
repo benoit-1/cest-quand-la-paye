@@ -145,6 +145,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .qr-box{background:#fff;border-radius:18px;padding:14px;margin:14px auto 6px;width:min(72vw,280px);aspect-ratio:1}.qr-box svg{width:100%;height:100%;display:block}
 .pays{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}.pay-chip{background:#2a1020;border:1px solid #7a3456;border-radius:99px;padding:7px 12px;font-size:.85rem;font-weight:700;color:#fff0f5;cursor:pointer}.pay-chip.on{background:linear-gradient(90deg,#ff4f96,#d61658);border-color:transparent}.pay-chip b{color:#ffc857}.pay-chip.on b{color:#fff}.pay-add{background:none;border:1px dashed #7a3456;color:#d0a4b8}
 .recv-inv{display:block;width:100%;margin-top:14px;background:#2a1020;border:1px dashed #ff4f96;color:#fff0f5;border-radius:16px;padding:12px 14px;font-size:.92rem;line-height:1.35}.recv-inv b{color:#ffc857;white-space:nowrap}
+.paste-btn{width:100%;margin-top:8px}.ii-ok{color:#5dff9b;font-weight:800;margin:14px 0 4px}
 .pp-title{text-align:center;margin:10px 0 4px;font-size:1.15rem}#payModal .sheet{max-height:92vh;overflow:auto}#payModal .replay{display:block;margin:12px auto 0}
 .pay-rows{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.pay-row{display:flex;gap:8px;align-items:center}.pay-row-name{flex:1;text-align:left;background:#24101c;border:1px solid #7a3456;color:#fff0f5;border-radius:14px;padding:11px 13px;font-weight:700}.pay-row.on .pay-row-name{border-color:#ff4f96;box-shadow:0 0 0 2px #ff4f9644}.pay-row-del{background:#3a0d1c;border:1px solid #7a3456;color:#ffd0dc;border-radius:12px;padding:10px 12px;font-weight:700}.pay-addbtn{width:100%;margin-bottom:6px}
 .qr-tip{background:#2a1020;border:1px solid #7a3456;border-radius:14px;padding:10px 12px;margin:-4px 0 14px;font-size:.85rem;line-height:1.4;color:var(--txt);text-align:left}
@@ -367,6 +368,7 @@ main{transition:opacity .6s}
       <div class="qr-row"><button class="secondary" id="qrShow">&#128307; Mon QR code</button><button class="secondary" id="qrScan">&#128247; Scanner un pote</button></div></div>
     <label for="friendCode">Code d'un ami</label>
     <div class="code-row"><input id="friendCode" maxlength="7" placeholder="Ex. K7P2QX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="primary" id="addByCode">Ajouter</button></div>
+    <button class="secondary paste-btn" id="pasteCode">&#128203; Coller le code copi&#233;</button>
     <p class="result" id="msgStatus"></p>
     <div id="appFriendList" class="fr-list"></div>
     <p class="tagline center" id="appFriendEmpty">Pas encore d'ami. Partage ton code !</p>
@@ -493,14 +495,16 @@ main{transition:opacity .6s}
       <button class="secondary" id="iiNo" style="width:100%">&#10024; Non, je d&#233;couvre</button>
     </div>
     <div id="iiHave" class="hidden ii-steps">
+      <p class="ii-ok hidden iiCopied">&#9989; Code copi&#233; !</p>
       <p>1. Ouvre l'appli <b>depuis ton &#233;cran d'accueil</b></p>
-      <p>2. Va dans <b>Amis</b></p>
-      <p>3. Tape le code ci-dessus puis <b>Ajouter</b><br><small>(ou &#128247; Scanner le QR de ton pote)</small></p>
+      <p>2. Va dans <b>Amis</b> et touche <b>&#128203; Coller le code copi&#233;</b></p>
+      <p><small>(sinon, tape le code ci-dessus puis Ajouter)</small></p>
     </div>
     <div id="iiNew" class="hidden ii-steps">
       <p>1. Touche <b>Partager &#11014;&#65039;</b> en bas de Safari</p>
       <p>2. Choisis <b>&#171; Sur l'&#233;cran d'accueil &#187;</b></p>
-      <p>3. Ouvre l'appli, va dans <b>Amis</b> et tape le code ci-dessus</p>
+      <p class="ii-ok hidden iiCopied">&#9989; Code copi&#233; !</p>
+      <p>3. Ouvre l'appli, va dans <b>Amis</b> et touche <b>&#128203; Coller le code copi&#233;</b></p>
       <button class="replay" id="iiSafari" style="margin-top:6px">ou rester dans Safari pour l'instant</button>
     </div>
     <button class="replay" id="iiClose" style="margin-top:10px">Fermer</button>
@@ -613,7 +617,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.12';const APP_DATE='2026-12-02';
+const APP_VERSION='4.13';const APP_DATE='2026-12-02';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -748,6 +752,10 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
+Object.assign(I18N.en.ui,{"\ud83d\udccb Coller le code copi\u00e9": "\ud83d\udccb Paste the copied code", "\u2705 Code copi\u00e9 !": "\u2705 Code copied!", "Rien \u00e0 coller : demande son code \u00e0 ton ami et tape-le ci-dessus.": "Nothing to paste: ask your friend for their code and type it above."});
+Object.assign(I18N.es.ui,{"\ud83d\udccb Coller le code copi\u00e9": "\ud83d\udccb Pegar el c\u00f3digo copiado", "\u2705 Code copi\u00e9 !": "\u2705 \u00a1C\u00f3digo copiado!", "Rien \u00e0 coller : demande son code \u00e0 ton ami et tape-le ci-dessus.": "Nada que pegar: pide su c\u00f3digo a tu amigo y escr\u00edbelo arriba."});
+Object.assign(I18N.he.ui,{"\ud83d\udccb Coller le code copi\u00e9": "\ud83d\udccb \u05d4\u05d3\u05d1\u05e7 \u05d0\u05ea \u05d4\u05e7\u05d5\u05d3 \u05e9\u05d4\u05d5\u05e2\u05ea\u05e7", "\u2705 Code copi\u00e9 !": "\u2705 \u05d4\u05e7\u05d5\u05d3 \u05d4\u05d5\u05e2\u05ea\u05e7!", "Rien \u00e0 coller : demande son code \u00e0 ton ami et tape-le ci-dessus.": "\u05d0\u05d9\u05df \u05de\u05d4 \u05dc\u05d4\u05d3\u05d1\u05d9\u05e7: \u05d1\u05e7\u05e9/\u05d9 \u05de\u05d4\u05d7\u05d1\u05e8 \u05d0\u05ea \u05d4\u05e7\u05d5\u05d3 \u05d5\u05d4\u05e7\u05dc\u05d3/\u05d9 \u05d0\u05d5\u05ea\u05d5 \u05dc\u05de\u05e2\u05dc\u05d4."});
+Object.assign(I18N.nl.ui,{"\ud83d\udccb Coller le code copi\u00e9": "\ud83d\udccb Gekopieerde code plakken", "\u2705 Code copi\u00e9 !": "\u2705 Code gekopieerd!", "Rien \u00e0 coller : demande son code \u00e0 ton ami et tape-le ci-dessus.": "Niets om te plakken: vraag je vriend zijn code en typ hem hierboven."});
 Object.assign(I18N.en.ui,{"Un pote": "A buddy", "veut \u00eatre ton ami.": "wants to be your friend.", "Ajouter \u2192": "Add \u2192"});
 Object.assign(I18N.es.ui,{"Un pote": "Un colega", "veut \u00eatre ton ami.": "quiere ser tu amigo.", "Ajouter \u2192": "A\u00f1adir \u2192"});
 Object.assign(I18N.he.ui,{"Un pote": "\u05d7\u05d1\u05e8", "veut \u00eatre ton ami.": "\u05e8\u05d5\u05e6\u05d4 \u05dc\u05d4\u05d9\u05d5\u05ea \u05d4\u05d7\u05d1\u05e8 \u05e9\u05dc\u05da.", "Ajouter \u2192": "\u05d4\u05d5\u05e1\u05e3 \u2190"});
@@ -883,7 +891,8 @@ let paydayLines=["C'est le grand soir\u2026 ton banquier est enfin pr\u00eat \u0
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const cv=document.createElement('canvas');cv.id='confetti';document.body.append(cv);
 const cx=cv.getContext('2d');let raf=null,D=devicePixelRatio||1;
-function fit(){D=devicePixelRatio||1;cv.width=innerWidth*D;cv.height=innerHeight*D}fit();addEventListener('resize',fit);
+const MOB=/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function fit(){D=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*D;cv.height=innerHeight*D}fit();addEventListener('resize',fit);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let K=1,lastT=0;let balloons=[],confs=[],rockets=[],sparks=[],bokeh=[],dim=0,dimTarget=0,timers=[];
@@ -909,7 +918,7 @@ function drawConfs(){confs.forEach(c=>{c.f+=c.vf*K;c.a+=c.va*K;c.x+=(c.vx+Math.s
   cx.scale(1,Math.cos(c.f));cx.fillStyle=c.c;if(c.round){cx.beginPath();cx.arc(0,0,c.w*.6,0,6.283);cx.fill()}else cx.fillRect(-c.w/2,-c.h/2,c.w,c.h);cx.restore()});
   confs=confs.filter(c=>c.y<cv.height+20*D);return confs.length}
 // --- Feux d'artifice
-const fwCols=['#ffc857','#ff4f96','#fff1b8','#7ee0a1','#8fd3ff','#ffffff','#ff8a3d'];let fwUntil=0,fwNext=0;
+const fwCols=['#ffc857','#ff4f96','#fff1b8','#7ee0a1','#8fd3ff','#ffffff','#ff8a3d'];let fwUntil=0,fwNext=0;const SPARK_MAX=MOB?1100:2200;
 // Sons g\u00e9n\u00e9r\u00e9s par l'appli (Web Audio) : aucun fichier externe, aucun droit d'auteur.
 // Le navigateur n'autorise le son qu'apr\u00e8s un premier appui sur l'\u00e9cran.
 function makeSfx(a){const R=(x,y)=>x+Math.random()*(y-x),SR=a.sampleRate;
@@ -936,7 +945,7 @@ function makeSfx(a){const R=(x,y)=>x+Math.random()*(y-x),SR=a.sampleRate;
       noise(t,.07,'highpass',700,1.1*v,{send:.9,pan});                       // claquement
       noise(t,R(1.6,2.4),'lowpass',1100,.85*v,{f1:70,att:.006,send:1,pan});    // grondement
       tone(t,75,32,.7*v,.7);                                                   // basse dans le ventre
-      if(big){const n=Math.floor(R(45,90)),t0=t+R(.35,.6);                       // cr\u00e9pitements
+      if(big){const n=Math.floor(R(14,24)),t0=t+R(.35,.6);                       // cr\u00e9pitements
         for(let i=0;i<n;i++){const dt=Math.pow(Math.random(),1.6)*R(1.2,2);noise(t0+dt,R(.008,.025),'bandpass',R(2200,6500),R(.08,.45)*(1-dt/2.4),{q:1.5,att:.001,send:.5,pan:pan+R(-.4,.4)})}}},
     // roue : petit \u00ab tic \u00bb \u00e0 chaque case, \u00ab ding \u00bb \u00e0 l'arr\u00eat
     tick(t){tone(t,1900,1500,.12,.035);noise(t,.02,'highpass',4000,.12,{send:.1})},
@@ -953,7 +962,7 @@ function unlockFxAudio(){const a=audio();audioBump();if(a&&!audioPrimed){try{con
 // Le son se met en veille 4 s apr\u00e8s le dernier bruit : sinon l'iPhone affiche un lecteur \u00ab benoit-1.github.io \u00bb sur l'\u00e9cran verrouill\u00e9
 let audioIdle=null;function audioBump(){clearTimeout(audioIdle);audioIdle=setTimeout(()=>{try{if(actx&&actx.state==='running')actx.suspend()}catch(e){}},4000)}
 function soundOk(){if(!actx)return false;audioBump();if(actx.state!=='running'){try{actx.resume()}catch(e){}return false}return true}
-function boom(){if(!soundOk())return;const t=actx.currentTime;if(t-lastBoom<.2)return;lastBoom=t;sfx.boom(t+.02)}
+function boom(){if(!soundOk())return;const t=actx.currentTime;if(t-lastBoom<.32)return;lastBoom=t;sfx.boom(t+.02)}
 function whistle(){if(!soundOk()||Math.random()>.6)return;sfx.launch(actx.currentTime+.01)}
 function popSound(){if(!soundOk())return;sfx.pop(actx.currentTime+.01)}
 function fireworkLaunchSound(){whistle()}
@@ -963,22 +972,28 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&actx){clea
 document.addEventListener('keydown',unlockFxAudio);
 function fireworks(ms){fwUntil=Math.max(fwUntil,Date.now()+ms);fwNext=0;unlockFxAudio();go()}
 function drawFw(){const now=Date.now();
-  if(now<fwUntil&&now>fwNext){for(let k=1+Math.floor(Math.random()*3);k--;)rockets.push({x:cv.width*rnd(.12,.88),y:cv.height+8*D,vx:rnd(-1.5,1.5)*D,vy:-rnd(12,17)*D,ty:cv.height*rnd(.12,.48),c:pick(fwCols)});fireworkLaunchSound();fwNext=now+rnd(240,430)}
+  if(now<fwUntil&&now>fwNext){for(let k=sparks.length>SPARK_MAX?1:1+Math.floor(Math.random()*(MOB?2:3));k--;)rockets.push({x:cv.width*rnd(.12,.88),y:cv.height+8*D,vx:rnd(-1.5,1.5)*D,vy:-rnd(12,17)*D,ty:cv.height*rnd(.12,.48),c:pick(fwCols)});fireworkLaunchSound();fwNext=now+rnd(240,430)}
   cx.shadowBlur=14*D;
   rockets.forEach(r=>{r.x+=r.vx*K;r.y+=r.vy*K;r.vy+=.12*D*K;cx.shadowColor=r.c;cx.fillStyle='#fff';cx.beginPath();cx.arc(r.x,r.y,3*D,0,6.283);cx.fill();cx.fillStyle=r.c;cx.fillRect(r.x-1.2*D,r.y,2.4*D,18*D)});
-  rockets=rockets.filter(r=>{if(r.y<=r.ty||r.vy>=0){const n=150,c2=Math.random()<.5?pick(fwCols):r.c;fireworkPop();for(let i=0;i<n;i++){const a=i/n*6.283,sp=rnd(3.2,10)*D;
+  rockets=rockets.filter(r=>{if(r.y<=r.ty||r.vy>=0){const n=sparks.length>SPARK_MAX?40:MOB?80:130,c2=Math.random()<.5?pick(fwCols):r.c;fireworkPop();for(let i=0;i<n;i++){const a=i/n*6.283,sp=rnd(3.2,10)*D;
     sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,c:i%3?r.c:c2})}return false}return true});
-  sparks.forEach(p=>{const ox=p.x,oy=p.y;const dr=Math.pow(.975,K);p.vx*=dr;p.vy=p.vy*dr+.035*D*K;p.x+=p.vx*K;p.y+=p.vy*K;p.life-=.008*K;cx.globalAlpha=Math.min(1,Math.max(p.life*1.5,0));
-    cx.shadowColor=p.c;cx.strokeStyle=p.c;cx.lineWidth=(1+2*p.life)*D;cx.lineCap='round';cx.beginPath();cx.moveTo(ox-(p.x-ox)*2,oy-(p.y-oy)*2);cx.lineTo(p.x,p.y);cx.stroke()});
-  cx.globalAlpha=1;cx.shadowBlur=0;sparks=sparks.filter(p=>p.life>0);return rockets.length||sparks.length||now<fwUntil}
+  cx.shadowBlur=0;cx.globalCompositeOperation='lighter';
+  // \u00e9tincelles regroup\u00e9es par couleur et par \u00e9clat : quelques traits par image au lieu de milliers (fluide sur iPhone)
+  const B={};cx.lineCap='round';
+  sparks.forEach(p=>{const ox=p.x,oy=p.y;const dr=Math.pow(.975,K);p.vx*=dr;p.vy=p.vy*dr+.035*D*K;p.x+=p.vx*K;p.y+=p.vy*K;p.life-=.008*K;if(p.life<=0)return;
+    const lv=Math.min(4,Math.ceil(p.life*1.5*4)),k=p.c+lv;(B[k]||(B[k]={c:p.c,lv,pts:[]})).pts.push(ox-(p.x-ox)*2,oy-(p.y-oy)*2,p.x,p.y)});
+  for(const k in B){const g=B[k],q=g.pts;cx.globalAlpha=g.lv/4;cx.strokeStyle=g.c;cx.lineWidth=(1+g.lv*.5)*D;cx.beginPath();
+    for(let i=0;i<q.length;i+=4){cx.moveTo(q[i],q[i+1]);cx.lineTo(q[i+2],q[i+3])}cx.stroke()}
+  cx.globalCompositeOperation='source-over';cx.globalAlpha=1;cx.shadowBlur=0;sparks=sparks.filter(p=>p.life>0);return rockets.length||sparks.length||now<fwUntil}
 // --- F\u00eate : lumi\u00e8res dor\u00e9es
-function feteFx(ms=5000){const end=performance.now()+ms;for(let i=0;i<95;i++)bokeh.push({x:rnd(0,cv.width),y:rnd(0,cv.height),r:rnd(12,60)*D,
+function feteFx(ms=5000){const end=performance.now()+ms;for(let i=0,nb=MOB?45:95;i<nb;i++)bokeh.push({x:rnd(0,cv.width),y:rnd(0,cv.height),r:rnd(12,60)*D,
   vx:rnd(-.25,.25)*D,vy:rnd(-.5,.1)*D,ph:Math.random()*6,sp:rnd(.03,.08),born:performance.now()+rnd(0,900),end:end-rnd(0,800),
   c:pick(['255,214,120','255,236,180','255,190,90','255,250,220'])});dimTarget=.25;setTimeout(()=>dimTarget=0,ms-600);go()}
+const bkSpr={};function bkSprite(c){if(bkSpr[c])return bkSpr[c];const o=document.createElement('canvas');o.width=o.height=128;const x=o.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,`rgba(${c},1)`);g.addColorStop(.35,`rgba(${c},.85)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,128,128);return bkSpr[c]=o}
 function drawBokeh(){const now=performance.now();bokeh.forEach(b=>{b.x+=b.vx*K;b.y+=b.vy*K;b.ph+=b.sp*K;
   const fadeIn=Math.min(1,Math.max(0,(now-b.born)/700)),fadeOut=Math.min(1,Math.max(0,(b.end-now)/700)),a=fadeIn*fadeOut*(.55+.45*(.5+.5*Math.sin(b.ph)));
-  if(a<=0)return;const g=cx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);g.addColorStop(0,`rgba(${b.c},${a})`);g.addColorStop(.35,`rgba(${b.c},${a*.85})`);g.addColorStop(1,`rgba(${b.c},0)`);
-  cx.fillStyle=g;cx.beginPath();cx.arc(b.x,b.y,b.r,0,6.283);cx.fill()});bokeh=bokeh.filter(b=>now<b.end);return bokeh.length}
+  if(a<=0)return;cx.globalAlpha=a;cx.drawImage(bkSprite(b.c),b.x-b.r,b.y-b.r,b.r*2,b.r*2)});cx.globalAlpha=1;bokeh=bokeh.filter(b=>now<b.end);return bokeh.length}
 
 // --- Bouteille de champagne : elle tremble, le bouchon saute, la mousse jaillit
 let champ=null,cork=null,foam=[];
@@ -1312,6 +1327,10 @@ async function addFriendByCode(code){if(!MSG.ready){msgStatus(MSG.stage==='ok'?t
   try{await F.setDoc(F.doc(F.db,'users',d.uid,'friends',MSG.uid),{name:myNm(),at:F.serverTimestamp()})}catch(e){}
   $('friendCode').value='';track('ami-ajoute');msgStatus('\u2705 '+d.name+tr(' est maintenant ton ami(e) !'));try{confettiBurst(60)}catch(e){}}
 $('addByCode').onclick=()=>addFriendByCode($('friendCode').value);
+$('pasteCode').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+  const m=String(t||'').toUpperCase().match(/(?:AMI=|C%22%3A%22|"C":")?\b([A-Z0-9]{6})\b/);
+  if(!m){msgStatus(tr('Rien \u00e0 coller : demande son code \u00e0 ton ami et tape-le ci-dessus.'));$('friendCode').focus();return}
+  $('friendCode').value=m[1];track('ami-colle');addFriendByCode(m[1])};
 $('friendCode').addEventListener('keydown',e=>{if(e.key==='Enter')addFriendByCode($('friendCode').value)});
 $('inviteBtn').onclick=()=>nameBanner(null,inviteGo);
 async function inviteGo(){if(!MSG.code)return;track('invitation-partagee');const url=location.origin+location.pathname+'#ami='+MSG.code;
@@ -1456,11 +1475,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanStream
 function iosSafari(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   return ios&&!(matchMedia('(display-mode: standalone)').matches||navigator.standalone)}
 let iiCb=null;
-async function iosInvite(code,cb){iiCb=cb;$('iiCode').textContent=code;$('iiTitle').textContent=tr('Un pote veut \u00eatre ton ami !');
+function iiCopy(){const c=$('iiCode').textContent.trim();if(!c)return;try{navigator.clipboard.writeText(c).then(()=>document.querySelectorAll('.iiCopied').forEach(x=>x.classList.remove('hidden'))).catch(()=>{})}catch(e){}}
+async function iosInvite(code,cb){document.querySelectorAll('.iiCopied').forEach(x=>x.classList.add('hidden'));iiCb=cb;$('iiCode').textContent=code;$('iiTitle').textContent=tr('Un pote veut \u00eatre ton ami !');
   ['iiHave','iiNew'].forEach(i=>$(i).classList.add('hidden'));$('iiChoice').classList.remove('hidden');$('iosInv').classList.remove('hidden');track('invitation-safari-ios');
   try{const F=window.FB,d=await F.getDoc(F.doc(F.db,'codes',code));if(d.exists()&&d.data().name)$('iiTitle').textContent=d.data().name+tr(' veut \u00eatre ton ami !')}catch(e){}}
-$('iiYes').onclick=()=>{$('iiChoice').classList.add('hidden');$('iiHave').classList.remove('hidden');track('invitation-a-deja-appli')};
-$('iiNo').onclick=()=>{$('iiChoice').classList.add('hidden');$('iiNew').classList.remove('hidden');track('invitation-decouvre')};
+$('iiYes').onclick=()=>{iiCopy();$('iiChoice').classList.add('hidden');$('iiHave').classList.remove('hidden');track('invitation-a-deja-appli')};
+$('iiNo').onclick=()=>{iiCopy();$('iiChoice').classList.add('hidden');$('iiNew').classList.remove('hidden');track('invitation-decouvre')};
 $('iiSafari').onclick=()=>{$('iosInv').classList.add('hidden');const cb=iiCb;iiCb=null;cb&&cb()};
 $('iiClose').onclick=()=>{$('iosInv').classList.add('hidden');iiCb=null};
 
