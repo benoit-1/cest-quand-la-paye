@@ -139,7 +139,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .fp.up{top:auto;bottom:-8vh;animation-name:fpUp}
 @keyframes fpDown{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--sw),55vh) rotate(var(--r))}100%{transform:translate(0,118vh) rotate(calc(var(--r)*2))}}
 @keyframes fpUp{0%{transform:translate(0,0) scale(.8);opacity:0}10%{opacity:.85}100%{transform:translate(var(--sw),-118vh) scale(1.1);opacity:0}}
-.fete-chip{display:inline-block;margin:10px auto 0;padding:7px 14px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff30;font-weight:700;font-size:.92rem;max-width:92%}
+.fete-chip{color:inherit;font-family:inherit;cursor:pointer;display:inline-block;margin:10px auto 0;padding:7px 14px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff30;font-weight:700;font-size:.92rem;max-width:92%}
 @media (prefers-reduced-motion:reduce){#feteFx{display:none}}
 .qr-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}.qr-row button{padding:9px 14px;font-size:.9rem}
 .qr-box{background:#fff;border-radius:18px;padding:14px;margin:14px auto 6px;width:min(72vw,280px);aspect-ratio:1}.qr-box svg{width:100%;height:100%;display:block}
@@ -147,6 +147,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .recv-inv{display:block;width:100%;margin-top:14px;background:#2a1020;border:1px dashed #ff4f96;color:#fff0f5;border-radius:16px;padding:12px 14px;font-size:.92rem;line-height:1.35}.recv-inv b{color:#ffc857;white-space:nowrap}
 .paste-btn{width:100%;margin-top:8px}.ii-ok{color:#5dff9b;font-weight:800;margin:14px 0 4px}
 .inv-band{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2a1020;border:1px solid #ff4f96;border-radius:18px;padding:12px 14px;margin:0 0 14px;text-align:left;box-shadow:0 8px 24px #ff4f9633}.inv-acts{display:flex;gap:6px;flex-shrink:0}.inv-acts .primary{padding:9px 14px;font-size:.9rem}.inv-x{background:none;border:0;color:#d0a4b8;font-size:1.1rem;padding:6px}
+.fete-chip:after{content:"  \1f48c ";opacity:.9}.send-this{display:block;margin:-4px auto 14px;background:none;border:0;color:#ffb3d1;font-weight:700;font-size:.9rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .pp-title{text-align:center;margin:10px 0 4px;font-size:1.15rem}#payModal .sheet{max-height:92vh;overflow:auto}#payModal .replay{display:block;margin:12px auto 0}
 .pay-rows{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.pay-row{display:flex;gap:8px;align-items:center}.pay-row-name{flex:1;text-align:left;background:#24101c;border:1px solid #7a3456;color:#fff0f5;border-radius:14px;padding:11px 13px;font-weight:700}.pay-row.on .pay-row-name{border-color:#ff4f96;box-shadow:0 0 0 2px #ff4f9644}.pay-row-del{background:#3a0d1c;border:1px solid #7a3456;color:#ffd0dc;border-radius:12px;padding:10px 12px;font-weight:700}.pay-addbtn{width:100%;margin-bottom:6px}
 .qr-tip{background:#2a1020;border:1px solid #7a3456;border-radius:14px;padding:10px 12px;margin:-4px 0 14px;font-size:.85rem;line-height:1.4;color:var(--txt);text-align:left}
@@ -160,7 +161,9 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .dock{position:sticky;bottom:8px;z-index:20;margin-top:18px}.dock .nav{position:static;margin-top:8px}
 .quick{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-size:1rem;padding:12px;border-radius:18px;background:linear-gradient(135deg,#ff4f9a,#ff8a5c);color:#fff;box-shadow:0 10px 30px #ff4f9a55;position:relative}
 .quick-qr{width:100%;margin-top:6px;padding:6px 14px 6px 6px;border-radius:16px;background:#1b0914d9;border:1.5px solid #ff4f9a;color:#ffd0e4;font-weight:700;font-size:.95rem;backdrop-filter:blur(6px);display:flex;align-items:center;gap:12px}
-.qd-mini{flex:0 0 40px;width:40px;height:40px;background:#fff;border-radius:8px;padding:3px;box-sizing:border-box}.qd-mini svg{width:100%;height:100%;display:block}
+.dock-row{display:flex;gap:8px;align-items:stretch}.dock-row .quick{flex:1;font-size:.95rem;padding:12px 10px}
+.dock-row .quick-qr{width:auto;margin-top:0;flex:0 0 auto;flex-direction:column;justify-content:center;gap:3px;padding:6px 10px;font-size:.68rem;border-radius:18px}.dock-row .qd-txt{flex:0;text-align:center;white-space:nowrap}
+.qd-mini{flex:0 0 34px;width:34px;height:34px;background:#fff;border-radius:8px;padding:3px;box-sizing:border-box}.qd-mini svg{width:100%;height:100%;display:block}
 .qd-txt{flex:1;text-align:left}.qd-code{font:800 .95rem ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#ffd166}.qd-code:empty{display:none}
 .quick .nav-badge{position:static;margin-left:4px}
 .qs{max-height:88vh;overflow:auto}.qs-tabs{display:flex;gap:6px;margin-top:12px;background:#1b0914;padding:4px;border-radius:999px}.qs-tabs button{flex:1;padding:9px 6px;border-radius:999px;background:none;border:0;color:#f3c6da;font-weight:800;font-size:.92rem}.qs-tabs button.sel{background:linear-gradient(135deg,#ff4f9a,#ff8a5c);color:#fff}
@@ -274,7 +277,7 @@ main{transition:opacity .6s}
   <div class="mascot">&#128526;&#128184;</div>
   <h1>C&#8217;est quand que je touche ?</h1>
   <p class="tagline">Ton prochain versement, il tombe quand ?</p>
-  <p class="fete-chip hidden" id="feteChip"></p>
+  <button class="fete-chip hidden" id="feteChip"></button>
 </header>
 
 <section id="home" class="panel active">
@@ -290,6 +293,7 @@ main{transition:opacity .6s}
     <div class="bar"><div class="fill" id="progress"></div></div>
     <div class="eyebrow" id="percent">On tient bon !</div>
     <p class="message" id="mainMessage"></p>
+    <button class="send-this" id="sendMsg">&#128140; Envoyer cette phrase &#224; un ami</button>
     <button class="primary" id="tease">Un peu de motivation &#128139;</button>
   </div>
 
@@ -607,8 +611,10 @@ main{transition:opacity .6s}
 </section>
 
 <div class="dock">
-<button class="quick" id="quickBtn">&#128140; Envoyer une phrase &#224; un ami</button>
-<button class="quick-qr" id="qrDock"><span class="qd-mini" id="qrMini"></span><span class="qd-txt">Se connecter avec un pote</span><span class="qd-code" id="qrDockCode"></span></button>
+<div class="dock-row">
+<button class="quick" id="quickBtn">&#128140; Envoyer une phrase</button>
+<button class="quick-qr" id="qrDock" aria-label="Se connecter avec un pote"><span class="qd-mini" id="qrMini"></span><span class="qd-txt">Mon QR</span><span class="qd-code hidden" id="qrDockCode"></span></button>
+</div>
 <nav class="nav" aria-label="Navigation">
   <button class="active" data-panel="home">&#127968;<br>Accueil</button>
   <button data-panel="calendar">&#128467;&#65039;<br>Calendrier</button>
@@ -621,7 +627,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.14';const APP_DATE='2026-12-02';
+const APP_VERSION='4.15';const APP_DATE='2026-12-02';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -756,6 +762,14 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
+Object.assign(I18N.en.ui,{"\ud83d\udc8c Envoyer une phrase": "\ud83d\udc8c Send a line"});
+Object.assign(I18N.es.ui,{"\ud83d\udc8c Envoyer une phrase": "\ud83d\udc8c Enviar una frase"});
+Object.assign(I18N.he.ui,{"\ud83d\udc8c Envoyer une phrase": "\ud83d\udc8c \u05e9\u05dc\u05d7/\u05d9 \u05de\u05e9\u05e4\u05d8"});
+Object.assign(I18N.nl.ui,{"\ud83d\udc8c Envoyer une phrase": "\ud83d\udc8c Stuur een zinnetje"});
+Object.assign(I18N.en.ui,{"Mon QR": "My QR", "\ud83d\udc8c Envoyer cette phrase \u00e0 un ami": "\ud83d\udc8c Send this line to a friend"});
+Object.assign(I18N.es.ui,{"Mon QR": "Mi QR", "\ud83d\udc8c Envoyer cette phrase \u00e0 un ami": "\ud83d\udc8c Enviar esta frase a un amigo"});
+Object.assign(I18N.he.ui,{"Mon QR": "\u05d4-QR \u05e9\u05dc\u05d9", "\ud83d\udc8c Envoyer cette phrase \u00e0 un ami": "\ud83d\udc8c \u05e9\u05dc\u05d7/\u05d9 \u05d0\u05ea \u05d4\u05de\u05e9\u05e4\u05d8 \u05dc\u05d7\u05d1\u05e8"});
+Object.assign(I18N.nl.ui,{"Mon QR": "Mijn QR", "\ud83d\udc8c Envoyer cette phrase \u00e0 un ami": "\ud83d\udc8c Stuur dit zinnetje naar een vriend"});
 Object.assign(I18N.en.ui,{"\u2713 Accepter": "\u2713 Accept", "Invitation ouverte sur iPhone : pour la retrouver dans l\u2019appli, le serveur de notifications garde 30 minutes une empreinte brouill\u00e9e de ta connexion Internet (jamais l\u2019adresse elle-m\u00eame), puis l\u2019efface.": "Invitation opened on iPhone: to find it again in the app, the notification server keeps a scrambled fingerprint of your Internet connection for 30 minutes (never the address itself), then erases it."});
 Object.assign(I18N.es.ui,{"\u2713 Accepter": "\u2713 Aceptar", "Invitation ouverte sur iPhone : pour la retrouver dans l\u2019appli, le serveur de notifications garde 30 minutes une empreinte brouill\u00e9e de ta connexion Internet (jamais l\u2019adresse elle-m\u00eame), puis l\u2019efface.": "Invitaci\u00f3n abierta en iPhone: para encontrarla en la app, el servidor de notificaciones guarda 30 minutos una huella cifrada de tu conexi\u00f3n a Internet (nunca la direcci\u00f3n en s\u00ed) y luego la borra."});
 Object.assign(I18N.he.ui,{"\u2713 Accepter": "\u2713 \u05d0\u05d9\u05e9\u05d5\u05e8", "Invitation ouverte sur iPhone : pour la retrouver dans l\u2019appli, le serveur de notifications garde 30 minutes une empreinte brouill\u00e9e de ta connexion Internet (jamais l\u2019adresse elle-m\u00eame), puis l\u2019efface.": "\u05d4\u05d6\u05de\u05e0\u05d4 \u05e9\u05e0\u05e4\u05ea\u05d7\u05d4 \u05d1\u05d0\u05d9\u05d9\u05e4\u05d5\u05df: \u05db\u05d3\u05d9 \u05dc\u05de\u05e6\u05d5\u05d0 \u05d0\u05d5\u05ea\u05d4 \u05d1\u05d0\u05e4\u05dc\u05d9\u05e7\u05e6\u05d9\u05d4, \u05e9\u05e8\u05ea \u05d4\u05d4\u05ea\u05e8\u05d0\u05d5\u05ea \u05e9\u05d5\u05de\u05e8 30 \u05d3\u05e7\u05d5\u05ea \u05d8\u05d1\u05d9\u05e2\u05d4 \u05de\u05d5\u05e6\u05e4\u05e0\u05ea \u05e9\u05dc \u05d7\u05d9\u05d1\u05d5\u05e8 \u05d4\u05d0\u05d9\u05e0\u05d8\u05e8\u05e0\u05d8 \u05e9\u05dc\u05da (\u05d0\u05e3 \u05e4\u05e2\u05dd \u05dc\u05d0 \u05d0\u05ea \u05d4\u05db\u05ea\u05d5\u05d1\u05ea \u05e2\u05e6\u05de\u05d4), \u05d5\u05d0\u05d6 \u05de\u05d5\u05d7\u05e7 \u05d0\u05d5\u05ea\u05d4."});
@@ -1387,6 +1401,7 @@ function qsRender(){const L=$('qsPhrases');L.textContent='';const list=qsMode===
       if(own){$('qsText').value='';qsSel=own}
       if(await sendDirect(f,t,b)){$('qsStatus').textContent='\u2705 '+tr('Envoy\u00e9 \u00e0 ')+f.name+' !';setTimeout(()=>{qsClose();document.querySelector(".nav button[data-panel='home']").click();window.scrollTo({top:0,behavior:'smooth'})},1300)}};F.append(b)});
   const n=MSG.ready?unseenCount():0;$('qsInbox').classList.toggle('hidden',!n);if(n)$('qsInbox').textContent='\ud83d\udcec '+n+' '+(n>1?tr('phrases re\u00e7ues \u2014 les voir'):tr('phrase re\u00e7ue \u2014 la voir'))}
+function qsOpenWith(t){qsOpen();$('qsText').value=String(t||'').slice(0,200);try{$('qsText').dispatchEvent(new Event('input'))}catch(e){}track('phrase-du-jour-envoi')}
 function qsOpen(){qsMode='fun';$('qsTabFun').classList.add('sel');$('qsTabLove').classList.remove('sel');document.querySelector('.qs').classList.remove('love');qsSel=null;$('qsStatus').textContent='';$('qsText').value='';$('qsText').style.height='';qsRender();$('quickModal').classList.remove('hidden')}
 function qsClose(){$('quickModal').classList.add('hidden')}
 $('quickBtn').onclick=qsOpen;$('qsTabFun').onclick=()=>qsSetMode('fun');$('qsTabLove').onclick=()=>qsSetMode('love');$('qsClose').onclick=qsClose;
@@ -1485,7 +1500,7 @@ async function scanStart(){$('scanMsg').textContent=tr('Vise le QR code affich\u
     if(!m){$('scanMsg').textContent=tr("Ce QR code n'est pas un code ami de l'appli.");return}
     try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}scanStop();track('qr-scanne');
     document.querySelector(".nav button[data-panel='friends']").click();nameBanner(null,()=>addFriendByCode(m[1]))},250)}
-$('qrScan').onclick=()=>{scanFor='friend';scanStart()};$('qrDock').onclick=()=>nameBanner(null,qrOpen);$('qrToScan').onclick=()=>{$('qrModal').classList.add('hidden');scanFor='friend';scanStart()};$('scanClose').onclick=scanStop;
+$('qrScan').onclick=()=>{scanFor='friend';scanStart()};$('qrDock').onclick=()=>nameBanner(null,qrOpen);$('feteChip').onclick=()=>qsOpenWith($('feteChip').textContent);$('sendMsg').onclick=()=>qsOpenWith($('mainMessage').textContent);$('qrToScan').onclick=()=>{$('qrModal').classList.add('hidden');scanFor='friend';scanStart()};$('scanClose').onclick=scanStop;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanStream)scanStop()});
 
 // --- iPhone : un lien d'invitation ouvert dans Safari n'arrive pas dans l'appli de l'\u00e9cran d'accueil (m\u00e9moires s\u00e9par\u00e9es)
