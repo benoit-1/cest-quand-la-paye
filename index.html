@@ -148,6 +148,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .paste-btn{width:100%;margin-top:8px}.ii-ok{color:#5dff9b;font-weight:800;margin:14px 0 4px}
 .inv-band{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2a1020;border:1px solid #ff4f96;border-radius:18px;padding:12px 14px;margin:0 0 14px;text-align:left;box-shadow:0 8px 24px #ff4f9633}.inv-acts{display:flex;gap:6px;flex-shrink:0}.inv-acts .primary{padding:9px 14px;font-size:.9rem}.inv-x{background:none;border:0;color:#d0a4b8;font-size:1.1rem;padding:6px}
 .fete-chip:after{content:"  \1f48c ";opacity:.9}.send-this{display:block;margin:-4px auto 14px;background:none;border:0;color:#ffb3d1;font-weight:700;font-size:.9rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.recv-fw{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:8px 0 6px;padding:22px 12px;border-radius:22px;border:2px dashed #ffd166;background:radial-gradient(circle at 50% 30%,#4a1838,#1b0914);color:#ffe8a3;font-size:3rem;animation:fwPulse 1.2s ease-in-out infinite}.recv-fw span{font-size:1rem;font-weight:800}@keyframes fwPulse{50%{transform:scale(1.04);box-shadow:0 0 30px #ffd16655}}
 .pp-title{text-align:center;margin:10px 0 4px;font-size:1.15rem}#payModal .sheet{max-height:92vh;overflow:auto}#payModal .replay{display:block;margin:12px auto 0}
 .pay-rows{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.pay-row{display:flex;gap:8px;align-items:center}.pay-row-name{flex:1;text-align:left;background:#24101c;border:1px solid #7a3456;color:#fff0f5;border-radius:14px;padding:11px 13px;font-weight:700}.pay-row.on .pay-row-name{border-color:#ff4f96;box-shadow:0 0 0 2px #ff4f9644}.pay-row-del{background:#3a0d1c;border:1px solid #7a3456;color:#ffd0dc;border-radius:12px;padding:10px 12px;font-weight:700}.pay-addbtn{width:100%;margin-bottom:6px}
 .qr-tip{background:#2a1020;border:1px solid #7a3456;border-radius:14px;padding:10px 12px;margin:-4px 0 14px;font-size:.85rem;line-height:1.4;color:var(--txt);text-align:left}
@@ -166,7 +167,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .qd-mini{flex:0 0 34px;width:34px;height:34px;background:#fff;border-radius:8px;padding:3px;box-sizing:border-box}.qd-mini svg{width:100%;height:100%;display:block}
 .qd-txt{flex:1;text-align:left}.qd-code{font:800 .95rem ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#ffd166}.qd-code:empty{display:none}
 .quick .nav-badge{position:static;margin-left:4px}
-.qs{max-height:88vh;overflow:auto}.qs-tabs{display:flex;gap:6px;margin-top:12px;background:#1b0914;padding:4px;border-radius:999px}.qs-tabs button{flex:1;padding:9px 6px;border-radius:999px;background:none;border:0;color:#f3c6da;font-weight:800;font-size:.92rem}.qs-tabs button.sel{background:linear-gradient(135deg,#ff4f9a,#ff8a5c);color:#fff}
+.qs{max-height:88vh;overflow:auto}.qs-tabs{display:flex;gap:6px;margin-top:12px;background:#1b0914;padding:4px;border-radius:999px}.qs-tabs button{flex:1;padding:9px 4px;line-height:1.15;border-radius:999px;background:none;border:0;color:#f3c6da;font-weight:800;font-size:.82rem}.qs-tabs button.sel{background:linear-gradient(135deg,#ff4f9a,#ff8a5c);color:#fff}
 .qs.love .qs-ph.sel{border-color:#ff7eb6;background:#5a1838}
 .heart-fx{position:fixed;bottom:-40px;z-index:200;pointer-events:none;animation:heartUp 3.2s ease-out forwards}@keyframes heartUp{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-110vh) translateX(var(--dx)) scale(1.2) rotate(var(--r));opacity:0}}.qs-lbl{font-weight:800;font-size:.85rem;color:var(--muted);margin:14px 0 8px;text-transform:uppercase;letter-spacing:.06em}
 .qs-list{display:flex;flex-direction:column;gap:8px;max-height:34vh;overflow:auto}
@@ -521,7 +522,7 @@ main{transition:opacity .6s}
   <div class="sheet qs">
     <div class="eyebrow">&#128140; Envoyer une phrase</div>
     <button class="secondary hidden" id="qsInbox" style="margin-top:10px;width:100%"></button>
-    <div class="qs-tabs"><button id="qsTabFun" class="sel">&#128514; Pour rire</button><button id="qsTabLove">&#128150; Amour & r&#233;confort</button></div>
+    <div class="qs-tabs"><button id="qsTabFun" class="sel">&#128514; Pour rire</button><button id="qsTabLove">&#128150; Amour</button><button id="qsTabFw">&#127878; Feu d&#8217;artifice</button></div>
     <div class="qs-lbl">1 &#183; Choisis ta phrase</div>
     <div class="qs-list" id="qsPhrases"></div>
     <div class="qs-new"><textarea id="qsText" maxlength="200" placeholder="&#8230; ou &#233;cris la tienne ici"></textarea><button class="secondary" id="qsIdea" aria-label="Une id&#233;e">&#127922;</button></div>
@@ -536,6 +537,7 @@ main{transition:opacity .6s}
     <div class="ob-emoji">&#128140;</div>
     <div class="eyebrow" id="recvFrom">Un ami t'envoie&#8230;</div>
     <p class="quote recv-text" id="recvText"></p>
+    <button class="recv-fw hidden" id="recvFw">&#127878;<span>Touche pour ouvrir ton feu d&#8217;artifice !</span></button>
     <div class="send-grid">
       <button class="primary" id="recvLol">&#128514; Trop dr&#244;le !</button>
       <button class="secondary" id="recvKeep">&#10133; Garder</button>
@@ -627,7 +629,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.15';const APP_DATE='2026-12-02';
+const APP_VERSION='4.16';const APP_DATE='2026-12-02';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -762,6 +764,10 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
+Object.assign(I18N.en.ui,{"\ud83d\udc96 Amour": "\ud83d\udc96 Love", "\ud83c\udf86 Feu d\u2019artifice": "\ud83c\udf86 Fireworks", "Touche pour ouvrir ton feu d\u2019artifice !": "Tap to open your fireworks!", " t'offre un feu d'artifice !": " sends you fireworks!"});
+Object.assign(I18N.es.ui,{"\ud83d\udc96 Amour": "\ud83d\udc96 Amor", "\ud83c\udf86 Feu d\u2019artifice": "\ud83c\udf86 Fuegos artificiales", "Touche pour ouvrir ton feu d\u2019artifice !": "\u00a1Toca para abrir tus fuegos artificiales!", " t'offre un feu d'artifice !": " te regala fuegos artificiales!"});
+Object.assign(I18N.he.ui,{"\ud83d\udc96 Amour": "\ud83d\udc96 \u05d0\u05d4\u05d1\u05d4", "\ud83c\udf86 Feu d\u2019artifice": "\ud83c\udf86 \u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd", "Touche pour ouvrir ton feu d\u2019artifice !": "\u05d2\u05e2/\u05d9 \u05db\u05d3\u05d9 \u05dc\u05e4\u05ea\u05d5\u05d7 \u05d0\u05ea \u05d4\u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd!", " t'offre un feu d'artifice !": " \u05e9\u05d5\u05dc\u05d7/\u05ea \u05dc\u05da \u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd!"});
+Object.assign(I18N.nl.ui,{"\ud83d\udc96 Amour": "\ud83d\udc96 Liefde", "\ud83c\udf86 Feu d\u2019artifice": "\ud83c\udf86 Vuurwerk", "Touche pour ouvrir ton feu d\u2019artifice !": "Tik om je vuurwerk te openen!", " t'offre un feu d'artifice !": " trakteert je op vuurwerk!"});
 Object.assign(I18N.en.ui,{"\ud83d\udc8c Envoyer une phrase": "\ud83d\udc8c Send a line"});
 Object.assign(I18N.es.ui,{"\ud83d\udc8c Envoyer une phrase": "\ud83d\udc8c Enviar una frase"});
 Object.assign(I18N.he.ui,{"\ud83d\udc8c Envoyer une phrase": "\ud83d\udc8c \u05e9\u05dc\u05d7/\u05d9 \u05de\u05e9\u05e4\u05d8"});
@@ -1185,7 +1191,9 @@ if(pendingInvite){try{history.replaceState(null,'',location.pathname+location.se
 (function(){const m=location.hash.match(/^#m=([A-Za-z0-9_-]+)$/);if(!m)return;
   try{const d=JSON.parse(b64d(m[1]));if(typeof d.t!=='string'||!d.t.trim())return;recv={t:d.t.trim().slice(0,200),n:String(d.n||'').trim().slice(0,24)};if(/^[A-Z0-9]{6}$/.test(String(d.c||'')))recvCode=d.c}catch(e){return}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  $('recvFrom').textContent=(recv.n||tr('Un ami'))+tr(" t'envoie\u2026");$('recvText').textContent=Q(recv.t);$('recvModal').classList.remove('hidden')})();
+  $('recvFrom').textContent=(recv.n||tr('Un ami'))+(isFw(recv.t)?tr(" t'offre un feu d'artifice !"):tr(" t'envoie\u2026"));$('recvText').textContent=Q(recv.t);fwCover(recv.t);$('recvModal').classList.remove('hidden')})();
+function fwCover(t){const on=isFw(t);$('recvFw').classList.toggle('hidden',!on);$('recvText').classList.toggle('hidden',on);
+  $('recvFw').onclick=()=>{$('recvFw').classList.add('hidden');$('recvText').classList.remove('hidden');try{fireworks(6000)}catch(e){}track('feu-artifice-ouvert')}}
 function closeRecv(){$('recvModal').classList.add('hidden');try{markSeen()}catch(e){}setTimeout(()=>{try{badgeAsk()}catch(e){}},900)}
 function goHome(){document.querySelector(".nav button[data-panel='home']").click();window.scrollTo({top:0,behavior:'smooth'})}
 $('recvHome').onclick=()=>{closeRecv();goHome()};
@@ -1299,8 +1307,8 @@ function renderBadge(){const b=document.querySelector(".nav button[data-panel='f
 appBadge(unseenCount());
 {const q=$('quickBtn');let qb=q.querySelector('.nav-badge');const qn=unseenCount();if(qn){if(!qb){qb=document.createElement('span');qb.className='nav-badge';q.append(qb)}qb.textContent=qn}else if(qb)qb.remove()}
   if(n){if(!s){s=document.createElement('span');s.className='nav-badge';b.append(s)}s.textContent=n}else if(s)s.remove()}
-function showIncoming(m){track('phrase-recue');recv={t:m.text,n:m.name,from:m.from};$('recvReply').textContent=m.from===APP_ID?tr('\ud83d\udc8c Envoyer une phrase'):tr('\u21a9\ufe0f R\u00e9pondre');$('recvKeep')&&$('recvKeep').classList.toggle('hidden',m.from===APP_ID);$('recvFrom').textContent=(m.name||tr('Un ami'))+tr(" t'envoie\u2026");$('recvText').textContent=Q(m.text);$('recvStatus').textContent='';
-  $('recvModal').classList.remove('hidden');$('recvLol').textContent=m.from===APP_ID?tr('Plus tard'):LOVE_ALL.has(m.text)?tr('\ud83e\udd70 Merci, \u00e7a me touche'):tr('\ud83d\ude02 Trop dr\u00f4le !');try{if(LOVE_ALL.has(m.text))heartsBurst(30);else confettiBurst(120);popSound()}catch(e){}renderBadge()}
+function showIncoming(m){track('phrase-recue');recv={t:m.text,n:m.name,from:m.from};$('recvReply').textContent=m.from===APP_ID?tr('\ud83d\udc8c Envoyer une phrase'):tr('\u21a9\ufe0f R\u00e9pondre');$('recvKeep')&&$('recvKeep').classList.toggle('hidden',m.from===APP_ID);$('recvFrom').textContent=(m.name||tr('Un ami'))+(isFw(m.text)?tr(" t'offre un feu d'artifice !"):tr(" t'envoie\u2026"));$('recvText').textContent=Q(m.text);$('recvStatus').textContent='';fwCover(m.text);
+  $('recvModal').classList.remove('hidden');$('recvLol').textContent=m.from===APP_ID?tr('Plus tard'):LOVE_ALL.has(m.text)?tr('\ud83e\udd70 Merci, \u00e7a me touche'):tr('\ud83d\ude02 Trop dr\u00f4le !');try{if(isFw(m.text)){}else if(LOVE_ALL.has(m.text))heartsBurst(30);else confettiBurst(120);popSound()}catch(e){}renderBadge()}
 function ago(ms){const d=Math.max(0,(Date.now()-ms)/1000);try{const rtf=new Intl.RelativeTimeFormat(LOCALE(),{numeric:'auto'});
   if(d<60)return rtf.format(0,'second');if(d<3600)return rtf.format(-Math.round(d/60),'minute');if(d<86400)return rtf.format(-Math.round(d/3600),'hour');return rtf.format(-Math.round(d/86400),'day')}catch(e){return ''}}
 function renderInbox(){const box=$('inboxList');box.textContent='';$('inboxEmpty').classList.toggle('hidden',MSG.inbox.length>0);const seen=store.get('touche-seen',0);
@@ -1386,8 +1394,10 @@ function LP(o){const l=(document.documentElement.lang||'fr').slice(0,2);return o
 const LOVE_ALL=new Set(Object.values(LOVE).flat());
 let qsSel=null,qsMode='fun',qsLove=[];
 function heartsBurst(n){const E=['\ud83d\udc96','\ud83d\udc95','\u2764\ufe0f','\ud83e\udef6','\ud83d\udc97','\ud83c\udf38'];for(let i=0;i<(n||26);i++){const h=document.createElement('span');h.className='heart-fx';h.textContent=E[i%E.length];h.style.left=Math.random()*96+'vw';h.style.fontSize=(22+Math.random()*26)+'px';h.style.setProperty('--dx',(Math.random()*80-40)+'px');h.style.setProperty('--r',(Math.random()*60-30)+'deg');h.style.animationDelay=(Math.random()*.9)+'s';document.body.append(h);setTimeout(()=>h.remove(),4300)}try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}}
-function qsSetMode(m){qsMode=m;qsSel=null;$('qsTabFun').classList.toggle('sel',m==='fun');$('qsTabLove').classList.toggle('sel',m==='love');document.querySelector('.qs').classList.toggle('love',m==='love');if(m==='love')qsLove=LP(LOVE).slice().sort(()=>Math.random()-.5).slice(0,5);qsRender()}
-function qsRender(){const L=$('qsPhrases');L.textContent='';const list=qsMode==='love'?qsLove:(phrases.length?phrases:IDEAS.slice(0,4));
+const FW={"fr": ["\ud83c\udf86 Bravo pour ta paye, \u00e7a se f\u00eate !", "\ud83c\udf86 Joyeux anniversaire ! Que la f\u00eate commence !", "\ud83c\udf86 Bonne ann\u00e9e ! Que ton compte soit plein toute l'ann\u00e9e", "\ud83c\udf86 F\u00e9licitations, tu le m\u00e9rites !", "\ud83c\udf86 Rien que pour toi, parce que tu es g\u00e9nial(e)"], "en": ["\ud83c\udf86 Well done on your payday, let's celebrate!", "\ud83c\udf86 Happy birthday! Let the party begin!", "\ud83c\udf86 Happy New Year! May your account stay full all year", "\ud83c\udf86 Congratulations, you deserve it!", "\ud83c\udf86 Just for you, because you're awesome"], "es": ["\ud83c\udf86 \u00a1Bravo por tu sueldo, hay que celebrarlo!", "\ud83c\udf86 \u00a1Feliz cumplea\u00f1os! \u00a1Que empiece la fiesta!", "\ud83c\udf86 \u00a1Feliz a\u00f1o! Que tu cuenta est\u00e9 llena todo el a\u00f1o", "\ud83c\udf86 \u00a1Enhorabuena, te lo mereces!", "\ud83c\udf86 Solo para ti, porque eres genial"], "he": ["\ud83c\udf86 \u05db\u05dc \u05d4\u05db\u05d1\u05d5\u05d3 \u05e2\u05dc \u05d4\u05de\u05e9\u05db\u05d5\u05e8\u05ea, \u05d7\u05d5\u05d2\u05d2\u05d9\u05dd!", "\ud83c\udf86 \u05d9\u05d5\u05dd \u05d4\u05d5\u05dc\u05d3\u05ea \u05e9\u05de\u05d7! \u05e9\u05d4\u05de\u05e1\u05d9\u05d1\u05d4 \u05ea\u05ea\u05d7\u05d9\u05dc!", "\ud83c\udf86 \u05e9\u05e0\u05d4 \u05d8\u05d5\u05d1\u05d4! \u05e9\u05d4\u05d7\u05e9\u05d1\u05d5\u05df \u05d9\u05d4\u05d9\u05d4 \u05de\u05dc\u05d0 \u05db\u05dc \u05d4\u05e9\u05e0\u05d4", "\ud83c\udf86 \u05de\u05d6\u05dc \u05d8\u05d5\u05d1, \u05de\u05d2\u05d9\u05e2 \u05dc\u05da!", "\ud83c\udf86 \u05e8\u05e7 \u05d1\u05e9\u05d1\u05d9\u05dc\u05da, \u05db\u05d9 \u05d0\u05ea/\u05d4 \u05de\u05d3\u05d4\u05d9\u05dd/\u05d4"], "nl": ["\ud83c\udf86 Proficiat met je loon, dat moet gevierd worden!", "\ud83c\udf86 Gelukkige verjaardag! Laat het feest beginnen!", "\ud83c\udf86 Gelukkig nieuwjaar! Dat je rekening het hele jaar vol blijft", "\ud83c\udf86 Gefeliciteerd, je verdient het!", "\ud83c\udf86 Speciaal voor jou, omdat je geweldig bent"]};
+function isFw(t){return /^\s*\ud83c\udf86/.test(String(t||''))}
+function qsSetMode(m){qsMode=m;qsSel=null;$('qsTabFun').classList.toggle('sel',m==='fun');$('qsTabLove').classList.toggle('sel',m==='love');$('qsTabFw').classList.toggle('sel',m==='fw');document.querySelector('.qs').classList.toggle('love',m==='love');if(m==='love')qsLove=LP(LOVE).slice().sort(()=>Math.random()-.5).slice(0,5);qsRender()}
+function qsRender(){const L=$('qsPhrases');L.textContent='';const list=qsMode==='love'?qsLove:qsMode==='fw'?LP(FW):(phrases.length?phrases:IDEAS.slice(0,4));
   if(qsSel===null&&!$('qsText').value.trim())qsSel=list[0];
   list.forEach(t=>{const b=document.createElement('button');b.className='qs-ph'+(t===qsSel?' sel':'');b.textContent=t;
     b.onclick=()=>{qsSel=t;$('qsText').value='';qsRender()};L.append(b)});
@@ -1397,19 +1407,19 @@ function qsRender(){const L=$('qsPhrases');L.textContent='';const list=qsMode===
   else if(!MSG.friends.length){const p=document.createElement('p');p.className='tagline';p.style.margin='0 0 8px';p.textContent=tr("Tu n'as pas encore d'ami dans l'appli.");
     const b=document.createElement('button');b.className='primary';b.textContent=tr('\ud83d\udc6f Ajouter un ami');b.onclick=()=>{qsClose();document.querySelector(".nav button[data-panel='friends']").click();setTimeout(()=>$('friendCode').scrollIntoView({block:'center',behavior:'smooth'}),200)};F.append(p,b)}
   else MSG.friends.forEach(f=>{const b=document.createElement('button');b.className='primary';b.textContent='\ud83d\udc8c '+f.name;
-    b.onclick=async()=>{const own=$('qsText').value.trim(),t=own||qsSel;if(!t){$('qsStatus').textContent=tr('Choisis d\u2019abord une phrase \ud83d\udc46');return}
+    b.onclick=async()=>{let own=$('qsText').value.trim();if(own&&qsMode==='fw'&&!isFw(own))own='\ud83c\udf86 '+own;const t=own||qsSel;if(!t){$('qsStatus').textContent=tr('Choisis d\u2019abord une phrase \ud83d\udc46');return}
       if(own){$('qsText').value='';qsSel=own}
       if(await sendDirect(f,t,b)){$('qsStatus').textContent='\u2705 '+tr('Envoy\u00e9 \u00e0 ')+f.name+' !';setTimeout(()=>{qsClose();document.querySelector(".nav button[data-panel='home']").click();window.scrollTo({top:0,behavior:'smooth'})},1300)}};F.append(b)});
   const n=MSG.ready?unseenCount():0;$('qsInbox').classList.toggle('hidden',!n);if(n)$('qsInbox').textContent='\ud83d\udcec '+n+' '+(n>1?tr('phrases re\u00e7ues \u2014 les voir'):tr('phrase re\u00e7ue \u2014 la voir'))}
 function qsOpenWith(t){qsOpen();$('qsText').value=String(t||'').slice(0,200);try{$('qsText').dispatchEvent(new Event('input'))}catch(e){}track('phrase-du-jour-envoi')}
-function qsOpen(){qsMode='fun';$('qsTabFun').classList.add('sel');$('qsTabLove').classList.remove('sel');document.querySelector('.qs').classList.remove('love');qsSel=null;$('qsStatus').textContent='';$('qsText').value='';$('qsText').style.height='';qsRender();$('quickModal').classList.remove('hidden')}
+function qsOpen(){qsMode='fun';$('qsTabFun').classList.add('sel');$('qsTabLove').classList.remove('sel');$('qsTabFw').classList.remove('sel');document.querySelector('.qs').classList.remove('love');qsSel=null;$('qsStatus').textContent='';$('qsText').value='';$('qsText').style.height='';qsRender();$('quickModal').classList.remove('hidden')}
 function qsClose(){$('quickModal').classList.add('hidden')}
-$('quickBtn').onclick=qsOpen;$('qsTabFun').onclick=()=>qsSetMode('fun');$('qsTabLove').onclick=()=>qsSetMode('love');$('qsClose').onclick=qsClose;
+$('quickBtn').onclick=qsOpen;$('qsTabFun').onclick=()=>qsSetMode('fun');$('qsTabLove').onclick=()=>qsSetMode('love');$('qsTabFw').onclick=()=>{qsSetMode('fw');try{fireworks(1500)}catch(e){}};$('qsClose').onclick=qsClose;
 $('quickModal').addEventListener('click',e=>{if(e.target.id==='quickModal')qsClose()});
 function qsFit(){const t=$('qsText');if(!t.offsetParent)return;t.style.height='auto';t.style.height=t.scrollHeight+4+'px'}
 $('qsText').addEventListener('input',()=>{qsFit();const has=!!$('qsText').value.trim();if(has){qsSel=null;document.querySelectorAll('.qs-ph.sel').forEach(x=>x.classList.remove('sel'))}$('qsText').classList.toggle('sel',has)});
 $('qsIdea').onclick=()=>{$('qsText').value=pick(qsMode==='love'?LP(LOVE):IDEAS);qsSel=null;qsRender();qsFit()};
-$('qsOther').onclick=()=>{const t=$('qsText').value.trim()||qsSel;if(!t){$('qsStatus').textContent=tr('Choisis d\u2019abord une phrase \ud83d\udc46');return}qsClose();openSend(t)};
+$('qsOther').onclick=()=>{let o=$('qsText').value.trim();if(o&&qsMode==='fw'&&!isFw(o))o='\ud83c\udf86 '+o;const t=o||qsSel;if(!t){$('qsStatus').textContent=tr('Choisis d\u2019abord une phrase \ud83d\udc46');return}qsClose();openSend(t)};
 $('qsInbox').onclick=()=>{qsClose();document.querySelector(".nav button[data-panel='friends']").click();setTimeout(()=>{const e=$('inboxList');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},200)};
 
 // --- Conversation avec un ami (comme sur les t\u00e9l\u00e9phones)
