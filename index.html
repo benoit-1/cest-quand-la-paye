@@ -630,7 +630,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.18';const APP_DATE='2026-12-02';
+const APP_VERSION='4.19';const APP_DATE='2026-12-02';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -645,7 +645,7 @@ let gcTries=0;function gcFlush(){if(!window.goatcounter||!window.goatcounter.cou
   {const now=Date.now(),last=+gcLocal('gc-visit',0);if(now-last>30*60*1000){gcSet('gc-visit',String(now));track('visite/'+gcLocal('gc-device','xxxx'))}}
   const h=location.hash,ref=document.referrer,ua=navigator.userAgent;
   let src='direct';
-  if(/^#ami=/.test(h))src='invitation';else if(/^#m=/.test(h))src='phrase-recue';
+  if(/^#ami=/.test(h))src='invitation';else if(/^#m=/.test(h)||/[?&]m=/.test(location.search))src='phrase-recue';
   else if(/facebook|fb\./i.test(ref)||/FBAN|FBAV/.test(ua))src='facebook';else if(/instagram/i.test(ref+ua))src='instagram';
   else if(/whatsapp/i.test(ref+ua))src='whatsapp';else if(/snapchat/i.test(ref+ua))src='snapchat';else if(/google\./i.test(ref))src='google';else if(ref&&!ref.includes(location.hostname))src='autre-site';
   if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)src='ecran-accueil';
@@ -765,6 +765,10 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
+Object.assign(I18N.en.ui,{" t'offre un feu d'artifice \ud83c\udf86": " sends you fireworks \ud83c\udf86", "Choisis \ud83d\udc7b Snapchat dans la liste (sinon : \u00ab Plus \u00bb, en bout de ligne).": "Pick \ud83d\udc7b Snapchat in the list (otherwise: \u201cMore\u201d, at the end of the row)."});
+Object.assign(I18N.es.ui,{" t'offre un feu d'artifice \ud83c\udf86": " te regala fuegos artificiales \ud83c\udf86", "Choisis \ud83d\udc7b Snapchat dans la liste (sinon : \u00ab Plus \u00bb, en bout de ligne).": "Elige \ud83d\udc7b Snapchat en la lista (si no: \u00abM\u00e1s\u00bb, al final de la fila)."});
+Object.assign(I18N.he.ui,{" t'offre un feu d'artifice \ud83c\udf86": " \u05e9\u05d5\u05dc\u05d7/\u05ea \u05dc\u05da \u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd \ud83c\udf86", "Choisis \ud83d\udc7b Snapchat dans la liste (sinon : \u00ab Plus \u00bb, en bout de ligne).": "\u05d1\u05d7\u05e8/\u05d9 \ud83d\udc7b Snapchat \u05d1\u05e8\u05e9\u05d9\u05de\u05d4 (\u05d0\u05d7\u05e8\u05ea: \"\u05e2\u05d5\u05d3\", \u05d1\u05e1\u05d5\u05e3 \u05d4\u05e9\u05d5\u05e8\u05d4)."});
+Object.assign(I18N.nl.ui,{" t'offre un feu d'artifice \ud83c\udf86": " trakteert je op vuurwerk \ud83c\udf86", "Choisis \ud83d\udc7b Snapchat dans la liste (sinon : \u00ab Plus \u00bb, en bout de ligne).": "Kies \ud83d\udc7b Snapchat in de lijst (anders: 'Meer', aan het eind van de rij)."});
 Object.assign(I18N.en.ui,{"Revoir le feu d\u2019artifice \ud83d\udd0a": "Replay the fireworks \ud83d\udd0a"});
 Object.assign(I18N.es.ui,{"Revoir le feu d\u2019artifice \ud83d\udd0a": "Ver otra vez los fuegos \ud83d\udd0a"});
 Object.assign(I18N.he.ui,{"Revoir le feu d\u2019artifice \ud83d\udd0a": "\u05dc\u05e6\u05e4\u05d5\u05ea \u05e9\u05d5\u05d1 \u05d1\u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd \ud83d\udd0a"});
@@ -1105,7 +1109,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
 let phrases=store.get('touche-phrases',[]),myName=store.get('touche-name','');
 function b64e(str){return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';return decodeURIComponent(escape(atob(str)))}
-function linkFor(t){const o={t,n:myName.trim().slice(0,24)};if(MSG&&MSG.code)o.c=MSG.code;return location.origin+location.pathname+'#m='+b64e(JSON.stringify(o))}
+function linkFor(t){const o={t,n:myName.trim().slice(0,24)};if(MSG&&MSG.code)o.c=MSG.code;return location.origin+location.pathname+'?m='+b64e(JSON.stringify(o))}
 // Listes repli\u00e9es : on n'affiche que les plus r\u00e9cents, le reste sur demande
 const OPEN_LISTS={};
 function collapseList(box,key,keep,extra){const items=[...box.children],more=items.length-keep;let bar=document.getElementById(key+'Bar');
@@ -1171,16 +1175,18 @@ $('addPhrase').onclick=()=>{if(addPhrase($('newPhrase').value)){$('newPhrase').v
 $('ideaPhrase').onclick=()=>{$('newPhrase').value=pick(IDEAS);$('phraseCount').textContent=$('newPhrase').value.length+' / 200'};
 let sendText='';
 // Snapchat : on copie aussi le texte, pour pouvoir le coller dans le Snap
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#sendSnap');if(!a)return;try{navigator.clipboard.writeText(a.dataset.msg||'')}catch(x){}track('envoi-snapchat')});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#sendSnap');if(!a)return;try{navigator.clipboard.writeText(a.dataset.msg||'')}catch(x){}track('envoi-snapchat');
+  if(MOB&&navigator.share){e.preventDefault();const who=myName.trim()||tr('Un ami');
+    navigator.share({title:tr('C\u2019est quand que je touche ?'),text:who+(isFw(sendText)?tr(" t'offre un feu d'artifice \ud83c\udf86"):tr(" t'envoie une phrase \ud83d\udc8c")),url:linkFor(sendText)}).then(()=>sendDone()).catch(()=>{});$('sendStatus').textContent=tr('Choisis \ud83d\udc7b Snapchat dans la liste (sinon : \u00ab Plus \u00bb, en bout de ligne).')}});
 function openSend(t){nameBanner(null,()=>openSendGo(t))}
-function openSendGo(t){sendText=t;const url=linkFor(t),who=myName.trim()||tr('Un ami'),msg=who+tr(" t'envoie une phrase \ud83d\udc8c")+tr(" Ouvre-la ici : ")+url;
+function openSendGo(t){sendText=t;const url=linkFor(t),who=myName.trim()||tr('Un ami'),msg=who+(isFw(t)?tr(" t'offre un feu d'artifice \ud83c\udf86"):tr(" t'envoie une phrase \ud83d\udc8c"))+tr(" Ouvre-la ici : ")+url;
   $('sendPreview').textContent=Q(t);$('sendStatus').textContent='';
   $('sendWhatsapp').href='https://wa.me/?text='+encodeURIComponent(msg);
   $('sendSms').href='sms:?&body='+encodeURIComponent(msg);
   $('sendSnap').href='https://www.snapchat.com/share?link='+encodeURIComponent(url);$('sendSnap').dataset.msg=msg;
   $('sendNative').classList.toggle('hidden',!navigator.share);
   $('sendModal').classList.remove('hidden')}
-$('sendNative').onclick=async()=>{const who=myName.trim()||tr('Un ami');try{await navigator.share({title:tr('C\u2019est quand que je touche ?'),text:who+tr(" t'envoie une phrase \ud83d\udc8c"),url:linkFor(sendText)});sendDone()}catch(e){}};
+$('sendNative').onclick=async()=>{const who=myName.trim()||tr('Un ami');try{await navigator.share({title:tr('C\u2019est quand que je touche ?'),text:who+(isFw(sendText)?tr(" t'offre un feu d'artifice \ud83c\udf86"):tr(" t'envoie une phrase \ud83d\udc8c")),url:linkFor(sendText)});sendDone()}catch(e){}};
 $('sendCopy').onclick=async()=>{const url=linkFor(sendText);try{await navigator.clipboard.writeText(url);$('sendStatus').textContent=tr('Lien copi\u00e9 ! Colle-le dans ton message. \ud83d\udc96')}catch(e){$('sendStatus').textContent=url}};
 $('sendClose').onclick=()=>$('sendModal').classList.add('hidden');
 // Apr\u00e8s un envoi par Snapchat / WhatsApp / SMS : au retour dans l'appli, la fen\u00eatre se ferme et on revient \u00e0 l'accueil
@@ -1193,9 +1199,9 @@ $('sendModal').addEventListener('click',e=>{if(e.target.id==='sendModal')$('send
 let recv=null,recvCode=null;
 const pendingInvite=(location.hash.match(/^#ami=([A-Za-z0-9]{6})$/)||[])[1]||null;
 if(pendingInvite){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-(function(){const m=location.hash.match(/^#m=([A-Za-z0-9_-]+)$/);if(!m)return;
+(function(){const m=location.hash.match(/^#m=([A-Za-z0-9_-]+)$/)||location.search.match(/[?&]m=([A-Za-z0-9_-]+)/);if(!m)return;
   try{const d=JSON.parse(b64d(m[1]));if(typeof d.t!=='string'||!d.t.trim())return;recv={t:d.t.trim().slice(0,200),n:String(d.n||'').trim().slice(0,24)};if(/^[A-Z0-9]{6}$/.test(String(d.c||'')))recvCode=d.c}catch(e){return}
-  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
   $('recvFrom').textContent=(recv.n||tr('Un ami'))+(isFw(recv.t)?tr(" t'offre un feu d'artifice !"):tr(" t'envoie\u2026"));$('recvText').textContent=Q(recv.t);fwCover(recv.t);$('recvModal').classList.remove('hidden')})();
 // le m\u00eame grand spectacle que le bouton \u00ab Voir le feu d'artifice + son \u00bb des R\u00e9glages
 function fwPlay(){try{champagneFx();balloonsFx();confettiFx(380,2200);fireworks(5200);feteFx(5200);setTimeout(()=>confettiBurst(120),2400);unlockFxAudio()}catch(e){}}
