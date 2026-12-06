@@ -148,7 +148,8 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .paste-btn{width:100%;margin-top:8px}.ii-ok{color:#5dff9b;font-weight:800;margin:14px 0 4px}
 .inv-band{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2a1020;border:1px solid #ff4f96;border-radius:18px;padding:12px 14px;margin:0 0 14px;text-align:left;box-shadow:0 8px 24px #ff4f9633}.inv-acts{display:flex;gap:6px;flex-shrink:0}.inv-acts .primary{padding:9px 14px;font-size:.9rem}.inv-x{background:none;border:0;color:#d0a4b8;font-size:1.1rem;padding:6px}
 .fete-chip:after{content:"  \1f48c ";opacity:.9}.send-this{display:block;margin:-4px auto 14px;background:none;border:0;color:#ffb3d1;font-weight:700;font-size:.9rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.recv-fw{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:8px 0 6px;padding:22px 12px;border-radius:22px;border:2px dashed #ffd166;background:radial-gradient(circle at 50% 30%,#4a1838,#1b0914);color:#ffe8a3;font-size:3rem;animation:fwPulse 1.2s ease-in-out infinite}.recv-fw span{font-size:1rem;font-weight:800}@keyframes fwPulse{50%{transform:scale(1.04);box-shadow:0 0 30px #ffd16655}}
+.recv-fw{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:4px 0 10px;padding:11px 12px;border-radius:99px;border:1px dashed #ffd166;background:#2a1020;color:#ffe8a3;font-size:1.3rem;cursor:pointer}.recv-fw span{font-size:.95rem;font-weight:800}@keyframes fwPulse{50%{transform:scale(1.04);box-shadow:0 0 30px #ffd16655}}
+.bub.fw{cursor:pointer;border:1px dashed #ffd166}
 .pp-title{text-align:center;margin:10px 0 4px;font-size:1.15rem}#payModal .sheet{max-height:92vh;overflow:auto}#payModal .replay{display:block;margin:12px auto 0}
 .pay-rows{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.pay-row{display:flex;gap:8px;align-items:center}.pay-row-name{flex:1;text-align:left;background:#24101c;border:1px solid #7a3456;color:#fff0f5;border-radius:14px;padding:11px 13px;font-weight:700}.pay-row.on .pay-row-name{border-color:#ff4f96;box-shadow:0 0 0 2px #ff4f9644}.pay-row-del{background:#3a0d1c;border:1px solid #7a3456;color:#ffd0dc;border-radius:12px;padding:10px 12px;font-weight:700}.pay-addbtn{width:100%;margin-bottom:6px}
 .qr-tip{background:#2a1020;border:1px solid #7a3456;border-radius:14px;padding:10px 12px;margin:-4px 0 14px;font-size:.85rem;line-height:1.4;color:var(--txt);text-align:left}
@@ -537,7 +538,7 @@ main{transition:opacity .6s}
     <div class="ob-emoji">&#128140;</div>
     <div class="eyebrow" id="recvFrom">Un ami t'envoie&#8230;</div>
     <p class="quote recv-text" id="recvText"></p>
-    <button class="recv-fw hidden" id="recvFw">&#127878;<span>Touche pour ouvrir ton feu d&#8217;artifice !</span></button>
+    <button class="recv-fw hidden" id="recvFw">&#127878; <span>Revoir le feu d&#8217;artifice &#128266;</span></button>
     <div class="send-grid">
       <button class="primary" id="recvLol">&#128514; Trop dr&#244;le !</button>
       <button class="secondary" id="recvKeep">&#10133; Garder</button>
@@ -629,7 +630,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.16';const APP_DATE='2026-12-02';
+const APP_VERSION='4.17';const APP_DATE='2026-12-02';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -764,6 +765,10 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
+Object.assign(I18N.en.ui,{"Revoir le feu d\u2019artifice \ud83d\udd0a": "Replay the fireworks \ud83d\udd0a"});
+Object.assign(I18N.es.ui,{"Revoir le feu d\u2019artifice \ud83d\udd0a": "Ver otra vez los fuegos \ud83d\udd0a"});
+Object.assign(I18N.he.ui,{"Revoir le feu d\u2019artifice \ud83d\udd0a": "\u05dc\u05e6\u05e4\u05d5\u05ea \u05e9\u05d5\u05d1 \u05d1\u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd \ud83d\udd0a"});
+Object.assign(I18N.nl.ui,{"Revoir le feu d\u2019artifice \ud83d\udd0a": "Vuurwerk opnieuw bekijken \ud83d\udd0a"});
 Object.assign(I18N.en.ui,{"\ud83d\udc96 Amour": "\ud83d\udc96 Love", "\ud83c\udf86 Feu d\u2019artifice": "\ud83c\udf86 Fireworks", "Touche pour ouvrir ton feu d\u2019artifice !": "Tap to open your fireworks!", " t'offre un feu d'artifice !": " sends you fireworks!"});
 Object.assign(I18N.es.ui,{"\ud83d\udc96 Amour": "\ud83d\udc96 Amor", "\ud83c\udf86 Feu d\u2019artifice": "\ud83c\udf86 Fuegos artificiales", "Touche pour ouvrir ton feu d\u2019artifice !": "\u00a1Toca para abrir tus fuegos artificiales!", " t'offre un feu d'artifice !": " te regala fuegos artificiales!"});
 Object.assign(I18N.he.ui,{"\ud83d\udc96 Amour": "\ud83d\udc96 \u05d0\u05d4\u05d1\u05d4", "\ud83c\udf86 Feu d\u2019artifice": "\ud83c\udf86 \u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd", "Touche pour ouvrir ton feu d\u2019artifice !": "\u05d2\u05e2/\u05d9 \u05db\u05d3\u05d9 \u05dc\u05e4\u05ea\u05d5\u05d7 \u05d0\u05ea \u05d4\u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd!", " t'offre un feu d'artifice !": " \u05e9\u05d5\u05dc\u05d7/\u05ea \u05dc\u05da \u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd!"});
@@ -1192,8 +1197,10 @@ if(pendingInvite){try{history.replaceState(null,'',location.pathname+location.se
   try{const d=JSON.parse(b64d(m[1]));if(typeof d.t!=='string'||!d.t.trim())return;recv={t:d.t.trim().slice(0,200),n:String(d.n||'').trim().slice(0,24)};if(/^[A-Z0-9]{6}$/.test(String(d.c||'')))recvCode=d.c}catch(e){return}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   $('recvFrom').textContent=(recv.n||tr('Un ami'))+(isFw(recv.t)?tr(" t'offre un feu d'artifice !"):tr(" t'envoie\u2026"));$('recvText').textContent=Q(recv.t);fwCover(recv.t);$('recvModal').classList.remove('hidden')})();
-function fwCover(t){const on=isFw(t);$('recvFw').classList.toggle('hidden',!on);$('recvText').classList.toggle('hidden',on);
-  $('recvFw').onclick=()=>{$('recvFw').classList.add('hidden');$('recvText').classList.remove('hidden');try{fireworks(6000)}catch(e){}track('feu-artifice-ouvert')}}
+function fwPlay(ms){try{fireworks(ms||6000)}catch(e){}}
+function fwCover(t){const on=isFw(t);$('recvFw').classList.toggle('hidden',!on);$('recvText').classList.remove('hidden');
+  if(on){setTimeout(()=>fwPlay(6000),250);track('feu-artifice-ouvert')}
+  $('recvFw').onclick=()=>{fwPlay(6000);track('feu-artifice-revu')}}
 function closeRecv(){$('recvModal').classList.add('hidden');try{markSeen()}catch(e){}setTimeout(()=>{try{badgeAsk()}catch(e){}},900)}
 function goHome(){document.querySelector(".nav button[data-panel='home']").click();window.scrollTo({top:0,behavior:'smooth'})}
 $('recvHome').onclick=()=>{closeRecv();goHome()};
@@ -1282,7 +1289,7 @@ function listen(){const F=window.FB;MSG.unsub.forEach(u=>{try{u()}catch(e){}});
       s.docs.forEach(d=>{const x=d.data();if(!x.at)return;if(!have.has(d.id)){const m={id:d.id,from:x.from,name:x.name,text:x.text,at:tsOf(x)};loc.push(m);fresh.push(m)}
         F.deleteDoc(F.doc(F.db,'users',MSG.uid,'inbox',d.id)).catch(()=>{})});
       if(fresh.length||!MSG.inboxLoaded){saveInbox(loc);refreshFriendNames()}MSG.inboxLoaded=true;fresh.sort((a,b)=>b.at-a.at);
-      if(fresh.length){if(chatFid&&fresh[0].from===chatFid){try{popSound();if(LOVE_ALL.has(fresh[0].text))heartsBurst(16)}catch(e){}try{markSeen()}catch(e){}}else showIncoming(fresh[0])}},()=>{})]}
+      if(fresh.length){if(chatFid&&fresh[0].from===chatFid){try{popSound();if(isFw(fresh[0].text))fwPlay(6000);else if(LOVE_ALL.has(fresh[0].text))heartsBurst(16)}catch(e){}try{markSeen()}catch(e){}}else showIncoming(fresh[0])}},()=>{})]}
 function unseenCount(){const seen=store.get('touche-seen',0);return MSG.inbox.filter(m=>tsOf(m)>seen).length}
 function markSeen(){const mx=Math.max(0,...MSG.inbox.map(tsOf));if(mx>store.get('touche-seen',0))store.set('touche-seen',mx);renderBadge()}
 // Pastille sur l'ic\u00f4ne de l'appli (\u00e9cran d'accueil iPhone : il faut autoriser les notifications)
@@ -1432,12 +1439,12 @@ function chatRender(){const f=chatFriend();if(!f)return;$('chatName').textConten
   if(!L.length){const p=document.createElement('p');p.className='chat-empty';p.textContent=tr('Pas encore de message avec ')+f.name+tr('. Lance-toi ! \ud83d\ude04');body.append(p)}
   let day='';L.forEach(m=>{const d=new Date(m.at).toLocaleDateString(LOCALE(),{weekday:'long',day:'numeric',month:'long'});
     if(d!==day){day=d;const s=document.createElement('div');s.className='chat-day';s.textContent=d;body.append(s)}
-    const b=document.createElement('div');b.className='bub '+(m.in?'in':'out')+(LOVE_ALL.has(m.t)?' love':'');b.textContent=m.t;
+    const b=document.createElement('div');b.className='bub '+(m.in?'in':'out')+(LOVE_ALL.has(m.t)?' love':'')+(isFw(m.t)?' fw':'');b.textContent=m.t;if(isFw(m.t))b.onclick=()=>fwPlay(6000);
     const tm=document.createElement('small');tm.textContent=new Date(m.at).toLocaleTimeString(LOCALE(),{hour:'2-digit',minute:'2-digit'});b.append(tm);body.append(b)});
   const nt=document.createElement('div');nt.className='chat-day';nt.style.marginTop='auto';nt.textContent=tr('Les messages s\u2019effacent apr\u00e8s 7 jours \u2728');body.prepend(nt);
   if(atBottom||!chatRender.done)body.scrollTop=body.scrollHeight;chatRender.done=true}
 function chatFit(){const t=$('chatText');if(!t.offsetParent)return;t.style.height='auto';t.style.height=Math.max(46,Math.min(140,t.scrollHeight+4))+'px'}
-function chatOpen(fid){chatFid=fid;chatRender.done=false;$('chatText').value='';$('chatText').style.height='';$('chatModal').classList.remove('hidden');requestAnimationFrame(chatFit);chatRender();try{markSeen()}catch(e){}renderMsgUI();track('conversation')}
+function chatOpen(fid){try{const seen=store.get('touche-seen',0),last=MSG.inbox.filter(m=>m.from===fid).sort((a,b)=>tsOf(b)-tsOf(a))[0];if(last&&isFw(last.text)&&tsOf(last)>Date.now()-36e5&&!(chatOpen.fwDone||{})[tsOf(last)]){(chatOpen.fwDone=chatOpen.fwDone||{})[tsOf(last)]=1;setTimeout(()=>fwPlay(6000),400)}}catch(e){}chatFid=fid;chatRender.done=false;$('chatText').value='';$('chatText').style.height='';$('chatModal').classList.remove('hidden');requestAnimationFrame(chatFit);chatRender();try{markSeen()}catch(e){}renderMsgUI();track('conversation')}
 function chatClose(){chatFid=null;$('chatModal').classList.add('hidden');renderMsgUI();setTimeout(()=>{try{badgeAsk()}catch(e){}},600)}
 $('chatBack').onclick=chatClose;
 $('chatRename').onclick=()=>{const f=chatFriend();if(!f)return;const v=prompt(tr('Nouveau nom pour cet ami :'),f.name);if(v===null)return;const t=v.trim().slice(0,24);const nk=store.get('touche-nick',{});if(t)nk[f.id]=t;else delete nk[f.id];store.set('touche-nick',nk);refreshFriendNames();chatRender()};
