@@ -630,7 +630,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.17';const APP_DATE='2026-12-02';
+const APP_VERSION='4.18';const APP_DATE='2026-12-02';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -1197,7 +1197,8 @@ if(pendingInvite){try{history.replaceState(null,'',location.pathname+location.se
   try{const d=JSON.parse(b64d(m[1]));if(typeof d.t!=='string'||!d.t.trim())return;recv={t:d.t.trim().slice(0,200),n:String(d.n||'').trim().slice(0,24)};if(/^[A-Z0-9]{6}$/.test(String(d.c||'')))recvCode=d.c}catch(e){return}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   $('recvFrom').textContent=(recv.n||tr('Un ami'))+(isFw(recv.t)?tr(" t'offre un feu d'artifice !"):tr(" t'envoie\u2026"));$('recvText').textContent=Q(recv.t);fwCover(recv.t);$('recvModal').classList.remove('hidden')})();
-function fwPlay(ms){try{fireworks(ms||6000)}catch(e){}}
+// le m\u00eame grand spectacle que le bouton \u00ab Voir le feu d'artifice + son \u00bb des R\u00e9glages
+function fwPlay(){try{champagneFx();balloonsFx();confettiFx(380,2200);fireworks(5200);feteFx(5200);setTimeout(()=>confettiBurst(120),2400);unlockFxAudio()}catch(e){}}
 function fwCover(t){const on=isFw(t);$('recvFw').classList.toggle('hidden',!on);$('recvText').classList.remove('hidden');
   if(on){setTimeout(()=>fwPlay(6000),250);track('feu-artifice-ouvert')}
   $('recvFw').onclick=()=>{fwPlay(6000);track('feu-artifice-revu')}}
@@ -1421,7 +1422,7 @@ function qsRender(){const L=$('qsPhrases');L.textContent='';const list=qsMode===
 function qsOpenWith(t){qsOpen();$('qsText').value=String(t||'').slice(0,200);try{$('qsText').dispatchEvent(new Event('input'))}catch(e){}track('phrase-du-jour-envoi')}
 function qsOpen(){qsMode='fun';$('qsTabFun').classList.add('sel');$('qsTabLove').classList.remove('sel');$('qsTabFw').classList.remove('sel');document.querySelector('.qs').classList.remove('love');qsSel=null;$('qsStatus').textContent='';$('qsText').value='';$('qsText').style.height='';qsRender();$('quickModal').classList.remove('hidden')}
 function qsClose(){$('quickModal').classList.add('hidden')}
-$('quickBtn').onclick=qsOpen;$('qsTabFun').onclick=()=>qsSetMode('fun');$('qsTabLove').onclick=()=>qsSetMode('love');$('qsTabFw').onclick=()=>{qsSetMode('fw');try{fireworks(1500)}catch(e){}};$('qsClose').onclick=qsClose;
+$('quickBtn').onclick=qsOpen;$('qsTabFun').onclick=()=>qsSetMode('fun');$('qsTabLove').onclick=()=>qsSetMode('love');$('qsTabFw').onclick=()=>{qsSetMode('fw');try{fireworks(1500);unlockFxAudio()}catch(e){}};$('qsClose').onclick=qsClose;
 $('quickModal').addEventListener('click',e=>{if(e.target.id==='quickModal')qsClose()});
 function qsFit(){const t=$('qsText');if(!t.offsetParent)return;t.style.height='auto';t.style.height=t.scrollHeight+4+'px'}
 $('qsText').addEventListener('input',()=>{qsFit();const has=!!$('qsText').value.trim();if(has){qsSel=null;document.querySelectorAll('.qs-ph.sel').forEach(x=>x.classList.remove('sel'))}$('qsText').classList.toggle('sel',has)});
