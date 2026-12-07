@@ -150,6 +150,16 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #71304
 .fete-chip:after{content:"  \1f48c ";opacity:.9}.send-this{display:block;margin:-4px auto 14px;background:none;border:0;color:#ffb3d1;font-weight:700;font-size:.9rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .recv-fw{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:4px 0 10px;padding:11px 12px;border-radius:99px;border:1px dashed #ffd166;background:#2a1020;color:#ffe8a3;font-size:1.3rem;cursor:pointer}.recv-fw span{font-size:.95rem;font-weight:800}@keyframes fwPulse{50%{transform:scale(1.04);box-shadow:0 0 30px #ffd16655}}
 .bub.fw{cursor:pointer;border:1px dashed #ffd166}
+.wel{position:fixed;inset:0;z-index:60;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 18px) 18px 28px;background:radial-gradient(circle at 50% -10%,#581432 0,#160811 60%);text-align:center}
+.wel-title{font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#ffc857;font-size:1.8rem;margin:38px 0 14px}
+.wel-skip{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);background:#0006;border:0;color:#fff;border-radius:99px;padding:7px 13px;font-weight:700}
+.wel-frame{position:relative;width:100%;max-width:460px;border-radius:24px;overflow:hidden;box-shadow:0 18px 50px #0009,0 0 0 2px #ff4f9655;background:#000;aspect-ratio:358/268}
+.wel-frame video{display:block;width:100%;height:100%;object-fit:cover}
+.wel-play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:0;background:#0007;color:#fff;font-size:3.2rem;cursor:pointer}.wel-play span{font-size:1.05rem;font-weight:800;background:linear-gradient(90deg,#ff4f96,#d61658);padding:11px 18px;border-radius:99px}
+.wel-msg{min-height:1.4em;margin:14px 0 4px;color:#f3c6da;font-weight:700}
+.wel-form{width:100%;max-width:460px}.wel-form label{display:block;font-weight:800;font-size:1.15rem;margin-bottom:8px}
+.wel-form input{width:100%;padding:14px;border-radius:14px;border:1px solid #ff4f96;background:#1d0b14;color:#fff0f5;font:inherit;font-size:1.15rem;text-align:center}
+.wel-hint{font-size:.82rem;color:#d0a4b8;margin:8px 0 4px}.wel .primary{width:100%;max-width:460px;margin-top:10px}
 .pp-title{text-align:center;margin:10px 0 4px;font-size:1.15rem}#payModal .sheet{max-height:92vh;overflow:auto}#payModal .replay{display:block;margin:12px auto 0}
 .pay-rows{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.pay-row{display:flex;gap:8px;align-items:center}.pay-row-name{flex:1;text-align:left;background:#24101c;border:1px solid #7a3456;color:#fff0f5;border-radius:14px;padding:11px 13px;font-weight:700}.pay-row.on .pay-row-name{border-color:#ff4f96;box-shadow:0 0 0 2px #ff4f9644}.pay-row-del{background:#3a0d1c;border:1px solid #7a3456;color:#ffd0dc;border-radius:12px;padding:10px 12px;font-weight:700}.pay-addbtn{width:100%;margin-bottom:6px}
 .qr-tip{background:#2a1020;border:1px solid #7a3456;border-radius:14px;padding:10px 12px;margin:-4px 0 14px;font-size:.85rem;line-height:1.4;color:var(--txt);text-align:left}
@@ -232,6 +242,24 @@ main{transition:opacity .6s}
 </style>
 </head>
 <body>
+<div class="wel hidden" id="wel" role="dialog" aria-label="Ben et Agn&#232;s">
+  <button class="wel-skip" id="welSkip">Passer &#8250;</button>
+  <h2 class="wel-title" id="welTitle">Bienvenue ! &#128075;</h2>
+  <div class="wel-frame">
+    <video id="welIntro" playsinline preload="none"></video>
+    <video id="welWait" playsinline muted loop preload="none" class="hidden"></video>
+    <video id="welSuite" playsinline preload="none" class="hidden"></video>
+    <button class="wel-play" id="welPlay">&#9654;&#65039;<span>Rencontre Ben et Agn&#232;s &#128266;</span></button>
+  </div>
+  <p class="wel-msg" id="welMsg"></p>
+  <div class="wel-form hidden" id="welForm">
+    <label for="welName">Comment tu t&#8217;appelles ?</label>
+    <input id="welName" maxlength="24" placeholder="Ton pr&#233;nom" autocomplete="given-name" enterkeyhint="done">
+    <p class="wel-hint">Tes amis verront ce pr&#233;nom quand tu leur envoies une phrase.</p>
+    <button class="primary" id="welGo">Continuer &#8594;</button>
+  </div>
+  <button class="primary hidden" id="welNext">C&#8217;est parti ! &#8594;</button>
+</div>
 <div class="ob hidden" id="ob" role="dialog" aria-label="Bienvenue">
   <button class="ob-skip" id="obSkip">Passer</button>
   <button class="ob-have" id="obHave">&#128273; J'ai d&#233;j&#224; un compte</button>
@@ -610,6 +638,7 @@ main{transition:opacity .6s}
     </div>
     <p class="tagline" id="appVersion2" style="margin-top:14px">Version 3.0</p>
     <button class="replay" id="replayOb">Changer ma date de versement</button>
+    <button class="replay" id="replayWel">&#127916; Revoir la pr&#233;sentation de Ben et Agn&#232;s</button>
   </div>
 </section>
 
@@ -630,7 +659,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.19';const APP_DATE='2026-12-02';
+const APP_VERSION='4.20';const APP_DATE='2026-12-02';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -765,6 +794,14 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
+Object.assign(I18N.en.ui,{"Re-bonjour ! \ud83d\udc4b": "Hello again! \ud83d\udc4b", "Plus tard \u203a": "Later \u203a", "Passer \u203a": "Skip \u203a", "Tu ne nous as pas encore dit ton pr\u00e9nom \ud83d\ude0a": "You haven't told us your first name yet \ud83d\ude0a"});
+Object.assign(I18N.es.ui,{"Re-bonjour ! \ud83d\udc4b": "\u00a1Hola de nuevo! \ud83d\udc4b", "Plus tard \u203a": "M\u00e1s tarde \u203a", "Passer \u203a": "Saltar \u203a", "Tu ne nous as pas encore dit ton pr\u00e9nom \ud83d\ude0a": "Todav\u00eda no nos has dicho tu nombre \ud83d\ude0a"});
+Object.assign(I18N.he.ui,{"Re-bonjour ! \ud83d\udc4b": "!\u05e9\u05d5\u05d1 \u05e9\u05dc\u05d5\u05dd \ud83d\udc4b", "Plus tard \u203a": "\u05d0\u05d7\u05e8 \u05db\u05da \u203a", "Passer \u203a": "\u05d3\u05dc\u05d2 \u203a", "Tu ne nous as pas encore dit ton pr\u00e9nom \ud83d\ude0a": "\u05e2\u05d5\u05d3 \u05dc\u05d0 \u05d0\u05de\u05e8\u05ea \u05dc\u05e0\u05d5 \u05d0\u05ea \u05e9\u05de\u05da \ud83d\ude0a"});
+Object.assign(I18N.nl.ui,{"Re-bonjour ! \ud83d\udc4b": "Hallo opnieuw! \ud83d\udc4b", "Plus tard \u203a": "Later \u203a", "Passer \u203a": "Overslaan \u203a", "Tu ne nous as pas encore dit ton pr\u00e9nom \ud83d\ude0a": "Je hebt ons je voornaam nog niet gezegd \ud83d\ude0a"});
+Object.assign(I18N.en.ui,{"Bienvenue ! \ud83d\udc4b": "Welcome! \ud83d\udc4b", "Rencontre Ben et Agn\u00e8s \ud83d\udd0a": "Meet Ben and Agn\u00e8s \ud83d\udd0a", "Comment tu t\u2019appelles ?": "What's your name?", "Continuer \u2192": "Continue \u2192", "C\u2019est parti ! \u2192": "Let's go! \u2192", "\u00c0 toi ! \ud83d\ude0a": "Your turn! \ud83d\ude0a", "\u00c9cris ton pr\u00e9nom \ud83d\ude42": "Type your first name \ud83d\ude42", "Bienvenue, ": "Welcome, ", "\ud83c\udfac Revoir la pr\u00e9sentation de Ben et Agn\u00e8s": "\ud83c\udfac Watch Ben and Agn\u00e8s again"});
+Object.assign(I18N.es.ui,{"Bienvenue ! \ud83d\udc4b": "\u00a1Bienvenido! \ud83d\udc4b", "Rencontre Ben et Agn\u00e8s \ud83d\udd0a": "Conoce a Ben y Agn\u00e8s \ud83d\udd0a", "Comment tu t\u2019appelles ?": "\u00bfC\u00f3mo te llamas?", "Continuer \u2192": "Continuar \u2192", "C\u2019est parti ! \u2192": "\u00a1Vamos! \u2192", "\u00c0 toi ! \ud83d\ude0a": "\u00a1Te toca! \ud83d\ude0a", "\u00c9cris ton pr\u00e9nom \ud83d\ude42": "Escribe tu nombre \ud83d\ude42", "Bienvenue, ": "Bienvenido, ", "\ud83c\udfac Revoir la pr\u00e9sentation de Ben et Agn\u00e8s": "\ud83c\udfac Ver otra vez a Ben y Agn\u00e8s"});
+Object.assign(I18N.he.ui,{"Bienvenue ! \ud83d\udc4b": "!\u05d1\u05e8\u05d5\u05db\u05d9\u05dd \u05d4\u05d1\u05d0\u05d9\u05dd \ud83d\udc4b", "Rencontre Ben et Agn\u00e8s \ud83d\udd0a": "\u05ea\u05db\u05d9\u05e8\u05d5 \u05d0\u05ea \u05d1\u05df \u05d5\u05d0\u05e0\u05d9\u05d9\u05e1 \ud83d\udd0a", "Comment tu t\u2019appelles ?": "?\u05d0\u05d9\u05da \u05e7\u05d5\u05e8\u05d0\u05d9\u05dd \u05dc\u05da", "Continuer \u2192": "\u05d4\u05de\u05e9\u05da \u2190", "C\u2019est parti ! \u2192": "!\u05d9\u05d0\u05dc\u05dc\u05d4 \u2190", "\u00c0 toi ! \ud83d\ude0a": "!\u05ea\u05d5\u05e8\u05da \ud83d\ude0a", "\u00c9cris ton pr\u00e9nom \ud83d\ude42": "\u05db\u05ea\u05d5\u05d1/\u05d9 \u05d0\u05ea \u05e9\u05de\u05da \ud83d\ude42", "Bienvenue, ": "\u05d1\u05e8\u05d5\u05da \u05d4\u05d1\u05d0, ", "\ud83c\udfac Revoir la pr\u00e9sentation de Ben et Agn\u00e8s": "\ud83c\udfac \u05dc\u05e6\u05e4\u05d5\u05ea \u05e9\u05d5\u05d1 \u05d1\u05d1\u05df \u05d5\u05d0\u05e0\u05d9\u05d9\u05e1"});
+Object.assign(I18N.nl.ui,{"Bienvenue ! \ud83d\udc4b": "Welkom! \ud83d\udc4b", "Rencontre Ben et Agn\u00e8s \ud83d\udd0a": "Maak kennis met Ben en Agn\u00e8s \ud83d\udd0a", "Comment tu t\u2019appelles ?": "Hoe heet je?", "Continuer \u2192": "Verder \u2192", "C\u2019est parti ! \u2192": "Daar gaan we! \u2192", "\u00c0 toi ! \ud83d\ude0a": "Jouw beurt! \ud83d\ude0a", "\u00c9cris ton pr\u00e9nom \ud83d\ude42": "Typ je voornaam \ud83d\ude42", "Bienvenue, ": "Welkom, ", "\ud83c\udfac Revoir la pr\u00e9sentation de Ben et Agn\u00e8s": "\ud83c\udfac Ben en Agn\u00e8s opnieuw bekijken"});
 Object.assign(I18N.en.ui,{" t'offre un feu d'artifice \ud83c\udf86": " sends you fireworks \ud83c\udf86", "Choisis \ud83d\udc7b Snapchat dans la liste (sinon : \u00ab Plus \u00bb, en bout de ligne).": "Pick \ud83d\udc7b Snapchat in the list (otherwise: \u201cMore\u201d, at the end of the row)."});
 Object.assign(I18N.es.ui,{" t'offre un feu d'artifice \ud83c\udf86": " te regala fuegos artificiales \ud83c\udf86", "Choisis \ud83d\udc7b Snapchat dans la liste (sinon : \u00ab Plus \u00bb, en bout de ligne).": "Elige \ud83d\udc7b Snapchat en la lista (si no: \u00abM\u00e1s\u00bb, al final de la fila)."});
 Object.assign(I18N.he.ui,{" t'offre un feu d'artifice \ud83c\udf86": " \u05e9\u05d5\u05dc\u05d7/\u05ea \u05dc\u05da \u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd \ud83c\udf86", "Choisis \ud83d\udc7b Snapchat dans la liste (sinon : \u00ab Plus \u00bb, en bout de ligne).": "\u05d1\u05d7\u05e8/\u05d9 \ud83d\udc7b Snapchat \u05d1\u05e8\u05e9\u05d9\u05de\u05d4 (\u05d0\u05d7\u05e8\u05ea: \"\u05e2\u05d5\u05d3\", \u05d1\u05e1\u05d5\u05e3 \u05d4\u05e9\u05d5\u05e8\u05d4)."});
@@ -1668,8 +1705,30 @@ setInterval(dayCheck,60000);document.addEventListener('visibilitychange',()=>{if
   };
   $('obSkip').onclick=finish;
   $('replayOb').onclick=open;
+  // --- Pr\u00e9sentation vid\u00e9o (Ben et Agn\u00e8s) : au tout premier lancement, pour conna\u00eetre le pr\u00e9nom
+  function welcome(then,askOnly){const W=$('wel'),vi=$('welIntro'),vw=$('welWait'),vs=$('welSuite');let done=false;
+    vi.poster='intro.jpg';vw.poster='intro.jpg';vi.src='intro.mp4';vw.src='attente.mp4';vs.src='suite.mp4';vi.preload=vw.preload=vs.preload='auto';
+    const showV=v=>[vi,vw,vs].forEach(x=>{if(x!==v)x.pause();x.classList.toggle('hidden',x!==v)});
+    const play=v=>{const p=v.play();if(p)p.catch(()=>{v.controls=true})};
+    const close=()=>{if(done)return;done=true;[vi,vw,vs].forEach(x=>{try{x.pause()}catch(e){}});W.classList.add('hidden');then&&then()};
+    const ask=()=>{showV(vw);play(vw);$('welForm').classList.remove('hidden');$('welMsg').textContent=tr('\u00c0 toi ! \ud83d\ude0a');setTimeout(()=>$('welName').focus(),300)};
+    $('welMsg').textContent='';$('welForm').classList.add('hidden');$('welNext').classList.add('hidden');$('welPlay').classList.remove('hidden');$('welName').value=myName||'';
+    showV(vi);W.classList.remove('hidden');$('welTitle').textContent=askOnly?tr('Re-bonjour ! \ud83d\udc4b'):tr('Bienvenue ! \ud83d\udc4b');$('welSkip').textContent=askOnly?tr('Plus tard \u203a'):tr('Passer \u203a');
+    if(askOnly){$('welPlay').classList.add('hidden');ask();$('welMsg').textContent=tr('Tu ne nous as pas encore dit ton pr\u00e9nom \ud83d\ude0a');track('prenom-redemande')}else track('presentation-vue');
+    $('welPlay').onclick=()=>{$('welPlay').classList.add('hidden');vi.currentTime=0;play(vi);try{unlockFxAudio()}catch(e){}};
+    vi.onended=ask;vi.onerror=ask;
+    $('welGo').onclick=()=>{const v=$('welName').value.trim().slice(0,24);if(!v){$('welMsg').textContent=tr('\u00c9cris ton pr\u00e9nom \ud83d\ude42');$('welName').focus();return}
+      myName=v;store.set('touche-name',v);try{$('myName').value=v}catch(e){}try{syncName()}catch(e){}track('prenom-saisi-video');
+      $('welForm').classList.add('hidden');$('welMsg').textContent=tr('Bienvenue, ')+v+' ! \ud83c\udf89';showV(vs);vs.currentTime=0;play(vs);setTimeout(()=>$('welNext').classList.remove('hidden'),1500)};
+    $('welName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('welGo').click()}};
+    vs.onended=close;vs.onerror=close;$('welNext').onclick=close;$('welSkip').onclick=close}
+  window.welcome=welcome;
+  $('replayWel').onclick=()=>welcome();
   let seen=null;try{seen=localStorage.getItem('paye-onboarded')}catch(e){}
-  if(!seen) open();
+  const calm=!recv&&!pendingInvite&&!/^#chat=/.test(location.hash);
+  if(!seen){if(!myName&&calm)welcome(open);else open()}
+  // pr\u00e9nom toujours pas donn\u00e9 : on le redemande \u00e0 chaque nouvelle ouverture de l'appli (\u00ab Plus tard \u00bb pour repousser)
+  else if(!myName.trim()&&calm)setTimeout(()=>{if(!myName.trim())welcome(null,true)},1200);
 })();
 
 translateDom();
