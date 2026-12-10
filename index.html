@@ -249,6 +249,18 @@ body.on-home .dock-row{display:none}
 .fun-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .fun-t{display:flex;flex-direction:column;align-items:center;gap:6px;background:#24101c;border:1px solid #7a3456;border-radius:20px;padding:16px 8px;color:inherit;font:inherit;font-weight:800;font-size:.98rem;cursor:pointer}.fun-t b{font-size:2.3rem;line-height:1}.fun-t.on{border-color:var(--gold);box-shadow:0 0 0 2px #ffc85766}
 .fun-card{scroll-margin-top:12px}.fun-card>.card{margin-top:14px}
+.dock .nav{display:none}
+.menu-btn{position:fixed;left:max(10px,calc(50vw - 262px));top:calc(env(safe-area-inset-top) + 10px);box-shadow:0 4px 16px #0008;width:48px;height:48px;padding:0;border-radius:14px;background:#2a0f1d;border:1px solid #ff4f9677;color:#fff0f5;font-size:1.5rem;line-height:1;cursor:pointer;z-index:5}
+.menu-dot{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#1a0a12;font-size:.7rem;font-weight:900;border-radius:9px;padding:1px 6px;line-height:16px}
+.drawer-sh{position:fixed;inset:0;background:#0009;z-index:70}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(300px,82vw);z-index:71;background:#1d0b14;border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 26px) 14px 20px;box-shadow:10px 0 40px #000a;transform:translateX(-105%);transition:transform .25s ease;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.drawer.open{transform:none}
+.drawer-x{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 20px);background:none;border:0;color:#fff0f5;font-size:1.5rem;opacity:.75;padding:6px 10px}
+.drawer-t{font-family:'Playfair Display',Georgia,serif;font-style:italic;color:var(--gold);font-size:1.6rem;margin:0 0 0 6px}.drawer-s{color:var(--muted);margin:0 0 14px 6px;font-size:.85rem}
+.drawer-it{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:transparent;border:0;color:#fff0f5;font:inherit;font-weight:800;font-size:1.12rem;padding:14px 12px;border-radius:16px;cursor:pointer}
+.drawer-it b{font-size:1.5rem;width:32px;text-align:center}.drawer-it.on{background:#5b1739}
+.drawer-n{margin-left:auto;background:var(--gold);color:#1a0a12;font-size:.75rem;border-radius:9px;padding:2px 8px}
+.drawer .fete-chip{margin:16px 0 0;border-radius:14px;text-align:center}
 </style>
 </head>
 <body>
@@ -308,12 +320,24 @@ body.on-home .dock-row{display:none}
   </div>
 </div>
 <div id="feteFx" aria-hidden="true"></div>
+<div class="drawer-sh hidden" id="drawerSh"></div>
+<aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+  <button class="drawer-x" id="drawerX" aria-label="Fermer">&#10005;</button>
+  <h3 class="drawer-t">Menu</h3>
+  <p class="drawer-s">Jour de paye</p>
+  <button class="drawer-it" data-go="home"><b>&#127968;</b>Accueil</button>
+  <button class="drawer-it" data-go="rigole"><b>&#128514;</b>On rigole !</button>
+  <button class="drawer-it" data-go="friends"><b>&#128111;</b>Mes amis<span class="drawer-n hidden" id="drawerN"></span></button>
+  <button class="drawer-it" data-go="pays"><b>&#128467;&#65039;</b>Mes versements</button>
+  <button class="drawer-it" data-go="settingsPanel"><b>&#9881;&#65039;</b>R&#233;glages</button>
+  <button class="fete-chip hidden" id="feteChip"></button>
+</aside>
 <main>
 <header>
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">&#9776;<span class="menu-dot hidden" id="menuDot"></span></button>
   <div class="mascot">&#128526;&#128184;</div>
   <h1>Jour de paye</h1>
   <p class="tagline slogan">En attendant la paye, on rigole ! &#128516;</p>
-  <button class="fete-chip hidden" id="feteChip"></button>
 </header>
 
 <section id="home" class="panel active">
@@ -331,8 +355,7 @@ body.on-home .dock-row{display:none}
   </div>
   <div class="home-acts">
     <button class="primary big-act" id="homeSend">&#128140; Envoyer un message</button>
-    <button class="secondary big-act" id="homeQr">&#128241; Mon QR code <small>(ajouter un ami)</small></button>
-    <button class="fun-go" id="homeFun"><span>&#128514; On rigole !</span><small>Roue, excuses, proverbes, feu d&#8217;artifice&#8230;</small></button>
+    <button class="secondary big-act" id="homeQr">&#128241; Mon QR code</button>
   </div>
 </section>
 <section id="rigole" class="panel">
@@ -677,7 +700,7 @@ body.on-home .dock-row{display:none}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.26';const APP_DATE='2026-12-10';
+const APP_VERSION='4.27';const APP_DATE='2026-12-10';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -812,6 +835,10 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
+Object.assign(I18N.en.ui,{"Mes amis": "My friends", "Mes versements": "My payments", "Menu": "Menu", "On rigole !": "Let's laugh!", "@aria-label:Menu": "Menu"});
+Object.assign(I18N.es.ui,{"Mes amis": "Mis amigos", "Mes versements": "Mis pagos", "Menu": "Men\u00fa", "On rigole !": "\u00a1A re\u00edr!", "@aria-label:Menu": "Men\u00fa"});
+Object.assign(I18N.he.ui,{"Mes amis": "\u05d4\u05d7\u05d1\u05e8\u05d9\u05dd \u05e9\u05dc\u05d9", "Mes versements": "\u05d4\u05ea\u05e9\u05dc\u05d5\u05de\u05d9\u05dd \u05e9\u05dc\u05d9", "Menu": "\u05ea\u05e4\u05e8\u05d9\u05d8", "On rigole !": "!\u05e6\u05d5\u05d7\u05e7\u05d9\u05dd", "@aria-label:Menu": "\u05ea\u05e4\u05e8\u05d9\u05d8"});
+Object.assign(I18N.nl.ui,{"Mes amis": "Mijn vrienden", "Mes versements": "Mijn betalingen", "Menu": "Menu", "On rigole !": "Even lachen!", "@aria-label:Menu": "Menu"});
 Object.assign(I18N.en.ui,{"\ud83d\udc8c Envoyer un message": "\ud83d\udc8c Send a message", "\ud83d\udcf1 Mon QR code": "\ud83d\udcf1 My QR code", "(ajouter un ami)": "(add a friend)", "\ud83d\ude02 On rigole !": "\ud83d\ude02 Let's laugh!", "Roue, excuses, proverbes, feu d\u2019artifice\u2026": "Wheel, excuses, proverbs, fireworks\u2026", "Tout pour tenir jusqu\u2019\u00e0 la paye": "Everything to hold on until payday", "La roue de la fortune": "Wheel of fortune", "L\u2019excuse du jour": "Excuse of the day", "Barom\u00e8tre de survie": "Survival meter", "Un peu de motivation": "A little motivation", "Le feu d\u2019artifice": "Fireworks", "\ud83d\udc8b Un peu de motivation": "\ud83d\udc8b A little motivation", "On rigole": "Let's laugh"});
 Object.assign(I18N.es.ui,{"\ud83d\udc8c Envoyer un message": "\ud83d\udc8c Enviar un mensaje", "\ud83d\udcf1 Mon QR code": "\ud83d\udcf1 Mi c\u00f3digo QR", "(ajouter un ami)": "(a\u00f1adir un amigo)", "\ud83d\ude02 On rigole !": "\ud83d\ude02 \u00a1A re\u00edr!", "Roue, excuses, proverbes, feu d\u2019artifice\u2026": "Ruleta, excusas, refranes, fuegos artificiales\u2026", "Tout pour tenir jusqu\u2019\u00e0 la paye": "Todo para aguantar hasta la paga", "La roue de la fortune": "La ruleta de la fortuna", "L\u2019excuse du jour": "La excusa del d\u00eda", "Barom\u00e8tre de survie": "Bar\u00f3metro de supervivencia", "Un peu de motivation": "Un poco de motivaci\u00f3n", "Le feu d\u2019artifice": "Los fuegos artificiales", "\ud83d\udc8b Un peu de motivation": "\ud83d\udc8b Un poco de motivaci\u00f3n", "On rigole": "A re\u00edr"});
 Object.assign(I18N.he.ui,{"\ud83d\udc8c Envoyer un message": "\ud83d\udc8c \u05dc\u05e9\u05dc\u05d5\u05d7 \u05d4\u05d5\u05d3\u05e2\u05d4", "\ud83d\udcf1 Mon QR code": "\ud83d\udcf1 \u05e7\u05d5\u05d3 \u05d4-QR \u05e9\u05dc\u05d9", "(ajouter un ami)": "(\u05dc\u05d4\u05d5\u05e1\u05d9\u05e3 \u05d7\u05d1\u05e8)", "\ud83d\ude02 On rigole !": "\ud83d\ude02 !\u05e6\u05d5\u05d7\u05e7\u05d9\u05dd", "Roue, excuses, proverbes, feu d\u2019artifice\u2026": "\u05d2\u05dc\u05d2\u05dc, \u05ea\u05d9\u05e8\u05d5\u05e6\u05d9\u05dd, \u05e4\u05ea\u05d2\u05de\u05d9\u05dd, \u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd\u2026", "Tout pour tenir jusqu\u2019\u00e0 la paye": "\u05d4\u05db\u05d5\u05dc \u05db\u05d3\u05d9 \u05dc\u05d4\u05d7\u05d6\u05d9\u05e7 \u05e2\u05d3 \u05d4\u05de\u05e9\u05db\u05d5\u05e8\u05ea", "La roue de la fortune": "\u05d2\u05dc\u05d2\u05dc \u05d4\u05de\u05d6\u05dc", "L\u2019excuse du jour": "\u05d4\u05ea\u05d9\u05e8\u05d5\u05e5 \u05e9\u05dc \u05d4\u05d9\u05d5\u05dd", "Barom\u00e8tre de survie": "\u05de\u05d3 \u05d4\u05d4\u05d9\u05e9\u05e8\u05d3\u05d5\u05ea", "Un peu de motivation": "\u05e7\u05e6\u05ea \u05de\u05d5\u05d8\u05d9\u05d1\u05e6\u05d9\u05d4", "Le feu d\u2019artifice": "\u05d4\u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd", "\ud83d\udc8b Un peu de motivation": "\ud83d\udc8b \u05e7\u05e6\u05ea \u05de\u05d5\u05d8\u05d9\u05d1\u05e6\u05d9\u05d4", "On rigole": "\u05e6\u05d5\u05d7\u05e7\u05d9\u05dd"});
@@ -916,7 +943,7 @@ function pickCurrent(){const s=paySel&&payList.find(p=>p.id===paySel);if(s){cfg=
 function renderPays(){const box=$('pays');if(!box)return;box.textContent='';
   if(payList.length>1)payList.map(p=>({p,x:nextOf(p)})).sort((a,b)=>a.x.n-b.x.n).forEach(({p,x})=>{const b=document.createElement('button');b.className='pay-chip'+(p.id===cfg.id?' on':'');
     b.textContent=payShort(p)+' \u00b7 ';const s=document.createElement('b');s.textContent=x.n===0?'\ud83c\udf89':x.n+tr(' j');b.appendChild(s);b.onclick=()=>{paySel=p.id;render()};box.appendChild(b)});
-  if(payList.length<PAY_MAX){const a=document.createElement('button');a.className='pay-chip pay-add';a.textContent=payList.length>1?'\uff0b':tr('\uff0b Ajouter un versement');a.setAttribute('aria-label',tr('\uff0b Ajouter un versement'));a.onclick=payAdd;box.appendChild(a)}}
+  if(payList.length>1&&payList.length<PAY_MAX){const a=document.createElement('button');a.className='pay-chip pay-add';a.textContent=payList.length>1?'\uff0b':tr('\uff0b Ajouter un versement');a.setAttribute('aria-label',tr('\uff0b Ajouter un versement'));a.onclick=payAdd;box.appendChild(a)}}
 function payEdit(id){const p=payList.find(x=>x.id===id)||payList[0];edId=p.id;$('profile').value=p.profile;$('mode').value=p.mode;$('day').value=p.day;$('shift').value=p.shift;$('fixedBox').classList.toggle('hidden',p.mode!=='fixed');renderPayRows()}
 function renderPayRows(){const box=$('payRows');if(!box)return;box.textContent='';
   payList.forEach(p=>{const r=document.createElement('div');r.className='pay-row'+(p.id===edId?' on':'');const t=document.createElement('button');t.className='pay-row-name';
@@ -986,8 +1013,15 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.quer
 document.body.classList.add('on-home');
 function funShow(id){document.querySelectorAll('.fun-card').forEach(c=>c.classList.toggle('hidden',c.id!==id));document.querySelectorAll('.fun-t').forEach(t=>t.classList.toggle('on',t.dataset.fun===id));if(id==='funQuote')showQuote(Math.floor((Date.now()-new Date(new Date().getFullYear(),0,1))/86400000)%sayings.length);if(id==='funWheel'){try{drawWheel()}catch(e){}}track('rigole/'+id);setTimeout(()=>{const c=$(id);if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60)}
 document.querySelectorAll('.fun-t').forEach(t=>t.onclick=()=>funShow(t.dataset.fun));
-$('homeFun').onclick=()=>{document.querySelector(".nav button[data-panel='rigole']").click();window.scrollTo({top:0,behavior:'smooth'})};
-$('homeSend').onclick=()=>$('quickBtn').click();$('homeQr').onclick=()=>$('qrDock').click();
+$('homeSend').onclick=()=>$('quickBtn').click();
+function drawerOpen(){const d=$('drawer');document.querySelectorAll('.drawer-it').forEach(it=>{const a=document.querySelector('.panel.active');it.classList.toggle('on',!!a&&(it.dataset.go===a.id))});d.classList.add('open');d.setAttribute('aria-hidden','false');$('drawerSh').classList.remove('hidden');track('menu')}
+function drawerClose(){$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');$('drawerSh').classList.add('hidden')}
+$('menuBtn').onclick=drawerOpen;$('drawerX').onclick=drawerClose;$('drawerSh').onclick=drawerClose;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')drawerClose()});
+document.querySelectorAll('.drawer-it').forEach(it=>it.onclick=()=>{drawerClose();const g=it.dataset.go;const panel=g==='pays'?'settingsPanel':g;
+  document.querySelector(".nav button[data-panel='"+panel+"']").click();
+  setTimeout(()=>{if(g==='pays'){const c=$('calendarInfo');c&&c.closest('.card').scrollIntoView({behavior:'smooth',block:'start'})}else window.scrollTo({top:0,behavior:'smooth'})},80)});
+$('homeQr').onclick=()=>$('qrDock').click();
 function sync(){payEdit(edId&&payList.some(p=>p.id===edId)?edId:cfg.id)}
 $('mode').onchange=()=>{$('fixedBox').classList.toggle('hidden',$('mode').value!=='fixed')};
 $('saveSettings').onclick=()=>{const i=Math.max(0,payList.findIndex(p=>p.id===edId));payList[i]={id:payList[i].id,profile:$('profile').value,mode:$('mode').value,day:+$('day').value||28,shift:$('shift').value};
@@ -1392,7 +1426,7 @@ function bbHide(){$('badgeBar').classList.remove('show');setTimeout(()=>$('badge
 $('bbYes').onclick=async()=>{bbHide();store.set('touche-badge-off',0);try{await Notification.requestPermission()}catch(e){}badgeUI();renderBadge();pushSubscribe(true);track('pastille-auto-'+Notification.permission)};
 $('bbNo').onclick=()=>{bbHide();track('pastille-non')};
 document.addEventListener('visibilitychange',()=>{try{appBadge(unseenCount())}catch(e){}});
-function renderBadge(){const b=document.querySelector(".nav button[data-panel='friends']");let s=b.querySelector('.nav-badge');const n=unseenCount();
+function renderBadge(){try{const n=unseenCount();$('menuDot').textContent=n;$('menuDot').classList.toggle('hidden',!n);$('drawerN').textContent=n;$('drawerN').classList.toggle('hidden',!n)}catch(e){}const b=document.querySelector(".nav button[data-panel='friends']");let s=b.querySelector('.nav-badge');const n=unseenCount();
 appBadge(unseenCount());
 {const q=$('quickBtn');let qb=q.querySelector('.nav-badge');const qn=unseenCount();if(qn){if(!qb){qb=document.createElement('span');qb.className='nav-badge';q.append(qb)}qb.textContent=qn}else if(qb)qb.remove()}
   if(n){if(!s){s=document.createElement('span');s.className='nav-badge';b.append(s)}s.textContent=n}else if(s)s.remove()}
