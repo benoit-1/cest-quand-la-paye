@@ -657,7 +657,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.24';const APP_DATE='2026-12-10';
+const APP_VERSION='4.25';const APP_DATE='2026-12-10';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -1653,8 +1653,8 @@ function openPendingChat(){if(!pendingChat||!MSG.ready)return;const f=MSG.friend
 window.addEventListener('hashchange',()=>{const m=location.hash.match(/#chat=([A-Za-z0-9]{6,40})/);if(m){pendingChat=m[1];history.replaceState(null,'',location.pathname+location.search);openPendingChat()}});
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.chat){pendingChat=d.chat;openPendingChat()}});
 // --- Supprimer mon compte (en ligne + sur cet appareil). Ne touche pas aux autres applis du m\u00eame site.
-const PRIVACY_CONTACT='';
-if(PRIVACY_CONTACT){$('privContact').textContent=tr('Une question ? ')+PRIVACY_CONTACT;$('privContact').classList.remove('hidden')}
+const PRIVACY_CONTACT='repasmanager@outlook.fr';
+if(PRIVACY_CONTACT){const pc=$('privContact');pc.textContent=tr('Une question ? ');const ml=document.createElement('a');ml.href='mailto:'+PRIVACY_CONTACT+'?subject='+encodeURIComponent('Jour de paye');ml.textContent=PRIVACY_CONTACT;ml.style.color='var(--gold)';pc.appendChild(ml);pc.classList.remove('hidden')}
 let delArmed=null;
 $('delAcc').onclick=async()=>{const b=$('delAcc');
   if(!delArmed){b.classList.add('armed');b.textContent=tr('\u26a0\ufe0f Oui, tout effacer (d\u00e9finitif)');$('delMsg').textContent=tr("Ton code, tes amis, tes phrases et tes messages seront effac\u00e9s. Impossible d'annuler.");
