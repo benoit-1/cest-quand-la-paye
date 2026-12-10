@@ -242,6 +242,13 @@ body.payday #tease{background:linear-gradient(90deg,#ffc857,#ff9f1c);color:#1a0a
 body.party-out main{opacity:.25;transition:opacity .6s}
 main{transition:opacity .6s}
 @media (prefers-reduced-motion:reduce){body.payday *{animation:none!important}}
+.home-acts{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.big-act{width:100%;margin:0;font-size:1.15rem;padding:18px 14px;border-radius:20px}.big-act small{font-size:.8rem;opacity:.75;font-weight:700}
+.fun-go{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:22px;padding:18px 14px;background:linear-gradient(90deg,#ffc857,#ff9f43);color:#3a1020;font-weight:900;font-size:1.45rem;cursor:pointer;box-shadow:0 10px 28px #ff9f4344}.fun-go small{font-size:.85rem;font-weight:700;opacity:.8}
+body.on-home .dock-row{display:none}
+.fun-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.fun-t{display:flex;flex-direction:column;align-items:center;gap:6px;background:#24101c;border:1px solid #7a3456;border-radius:20px;padding:16px 8px;color:inherit;font:inherit;font-weight:800;font-size:.98rem;cursor:pointer}.fun-t b{font-size:2.3rem;line-height:1}.fun-t.on{border-color:var(--gold);box-shadow:0 0 0 2px #ffc85766}
+.fun-card{scroll-margin-top:12px}.fun-card>.card{margin-top:14px}
 </style>
 </head>
 <body>
@@ -321,27 +328,27 @@ main{transition:opacity .6s}
     <div class="date" id="date"></div>
     <div class="bar"><div class="fill" id="progress"></div></div>
     <div class="eyebrow" id="percent">On tient bon !</div>
-    <p class="message" id="mainMessage"></p>
-    <button class="send-this" id="sendMsg">&#128140; Envoyer cette phrase &#224; un ami</button>
-    <button class="primary" id="tease">Un peu de motivation &#128139;</button>
   </div>
-
-  <div class="grid">
-    <div class="tile">
-      <h3>&#128128; Barom&#232;tre de survie</h3>
-      <div class="bigemoji" id="survivalEmoji">&#128556;</div>
-      <strong id="survivalText">On serre les dents</strong>
-      <div class="gauge"><span id="survivalBar"></span></div>
-      <label for="survival">Mon niveau de survie</label>
-      <input id="survival" type="range" min="0" max="100" value="50">
-    </div>
-    <div class="tile">
-      <h3>&#128514; L'excuse du jour</h3>
-      <p class="quote" id="excuse">&#171; Je ne suis pas fauch&#233;, je suis en pause financi&#232;re. &#187;</p>
-      <button class="secondary" id="newExcuse">Une autre ?</button>
+  <div class="home-acts">
+    <button class="primary big-act" id="homeSend">&#128140; Envoyer un message</button>
+    <button class="secondary big-act" id="homeQr">&#128241; Mon QR code <small>(ajouter un ami)</small></button>
+    <button class="fun-go" id="homeFun"><span>&#128514; On rigole !</span><small>Roue, excuses, proverbes, feu d&#8217;artifice&#8230;</small></button>
+  </div>
+</section>
+<section id="rigole" class="panel">
+  <div class="card center fun-head">
+    <h2 class="section-title">&#128514; On rigole !</h2>
+    <p class="tagline">Tout pour tenir jusqu&#8217;&#224; la paye</p>
+    <div class="fun-grid">
+      <button class="fun-t" data-fun="funWheel"><b>&#127905;</b><span>La roue de la fortune</span></button>
+      <button class="fun-t" data-fun="funExcuse"><b>&#128514;</b><span>L&#8217;excuse du jour</span></button>
+      <button class="fun-t" data-fun="funQuote"><b>&#128220;</b><span>Le proverbe du jour</span></button>
+      <button class="fun-t" data-fun="funSurv"><b>&#128128;</b><span>Barom&#232;tre de survie</span></button>
+      <button class="fun-t" data-fun="funMotiv"><b>&#128139;</b><span>Un peu de motivation</span></button>
+      <button class="fun-t" data-fun="funFw"><b>&#127878;</b><span>Le feu d&#8217;artifice</span></button>
     </div>
   </div>
-  <div class="card center">
+  <div class="fun-card hidden" id="funWheel"><div class="card center">
     <h2 class="section-title">&#127905; La roue de la fortune</h2>
     <div class="wheel-wrap" id="wheelWrap">
       <div class="wheel-pointer" id="wheelPointer"></div>
@@ -350,33 +357,42 @@ main{transition:opacity .6s}
     </div>
     <button class="primary" id="spin">Tourner la roue !</button>
     <p class="result" id="wheelResult" aria-live="polite"></p>
-  </div>
-  <div class="card center">
-    <div class="eyebrow">&#127881; Le grand jour</div>
-    <h2 class="section-title">Jour de versement = f&#234;te !</h2>
-    <p>Pr&#233;pare les confettis&#8230; et essaie de faire durer le bonheur plus de 48 heures.</p>
-    <button class="secondary" id="celebrate">Voir le feu d&#8217;artifice + son &#127878;&#128266;</button>
-  </div>
-</section>
-
-<section id="calendar" class="panel">
-  <div class="card">
-    <h2 class="section-title">&#128467;&#65039; Ton calendrier de versement</h2>
-    <p id="calendarInfo">Ta prochaine date de versement s'affichera ici.</p>
-    <p class="quote">&#171; Chaque fin de mois a son petit miracle. &#187;</p>
-  </div>
-</section>
-
-<section id="daily" class="panel">
-  <div class="card center">
+  </div></div>
+  <div class="fun-card hidden" id="funExcuse"><div class="card center"><div>
+      <h3>&#128514; L'excuse du jour</h3>
+      <p class="quote" id="excuse">&#171; Je ne suis pas fauch&#233;, je suis en pause financi&#232;re. &#187;</p>
+      <button class="secondary" id="newExcuse">Une autre ?</button>
+    </div></div></div>
+  <div class="fun-card hidden" id="funQuote"><div class="card center">
     <div class="eyebrow">Le proverbe du jour</div>
     <div class="bigemoji">&#128220;</div>
     <p class="quote" id="dailyQuote"></p>
     <div class="quote-no" id="quoteNumber"></div>
     <p class="tagline">365 pens&#233;es pour patienter avec panache.</p>
     <button class="secondary" id="anotherQuote">Voir un autre proverbe</button>
-  </div>
+  </div></div>
+  <div class="fun-card hidden" id="funSurv"><div class="card center"><div>
+      <h3>&#128128; Barom&#232;tre de survie</h3>
+      <div class="bigemoji" id="survivalEmoji">&#128556;</div>
+      <strong id="survivalText">On serre les dents</strong>
+      <div class="gauge"><span id="survivalBar"></span></div>
+      <label for="survival">Mon niveau de survie</label>
+      <input id="survival" type="range" min="0" max="100" value="50">
+    </div></div></div>
+  <div class="fun-card hidden" id="funMotiv"><div class="card center"><h2 class="section-title">&#128139; Un peu de motivation</h2>
+    <p class="message" id="mainMessage"></p>
+    <button class="send-this" id="sendMsg">&#128140; Envoyer cette phrase &#224; un ami</button>
+    <button class="primary" id="tease">Un peu de motivation &#128139;</button>
+  </div></div>
+  <div class="fun-card hidden" id="funFw"><div class="card center">
+    <div class="eyebrow">&#127881; Le grand jour</div>
+    <h2 class="section-title">Jour de versement = f&#234;te !</h2>
+    <p>Pr&#233;pare les confettis&#8230; et essaie de faire durer le bonheur plus de 48 heures.</p>
+    <button class="secondary" id="celebrate">Voir le feu d&#8217;artifice + son &#127878;&#128266;</button>
+  </div></div>
 </section>
+
+
 
 <section id="friends" class="panel">
   <div class="card" id="inboxCard">
@@ -579,6 +595,11 @@ main{transition:opacity .6s}
 
 <section id="settingsPanel" class="panel">
   <div class="card">
+    <h2 class="section-title">&#128467;&#65039; Ton calendrier de versement</h2>
+    <p id="calendarInfo">Ta prochaine date de versement s'affichera ici.</p>
+    <p class="quote">&#171; Chaque fin de mois a son petit miracle. &#187;</p>
+  </div>
+  <div class="card">
     <h2 class="section-title">&#9881;&#65039; Mes r&#233;glages</h2>
     <label for="lang">&#127757; Langue</label>
     <select id="lang"><option value="fr">&#127467;&#127479; Fran&#231;ais</option><option value="en">&#127468;&#127463; English</option><option value="es">&#127466;&#127480; Espa&#241;ol</option><option value="he">&#127470;&#127473; &#1506;&#1489;&#1512;&#1497;&#1514;</option><option value="nl">&#127463;&#127466; Nederlands (Vlaams)</option></select>
@@ -647,8 +668,7 @@ main{transition:opacity .6s}
 </div>
 <nav class="nav" aria-label="Navigation">
   <button class="active" data-panel="home">&#127968;<br>Accueil</button>
-  <button data-panel="calendar">&#128467;&#65039;<br>Calendrier</button>
-  <button data-panel="daily">&#128220;<br>Proverbes</button>
+  <button data-panel="rigole">&#128514;<br>On rigole</button>
   <button data-panel="friends">&#128111;<br>Amis</button>
   <button data-panel="settingsPanel">&#9881;&#65039;<br>R&#233;glages</button>
 </nav>
@@ -657,7 +677,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.25';const APP_DATE='2026-12-10';
+const APP_VERSION='4.26';const APP_DATE='2026-12-10';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -792,6 +812,10 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
+Object.assign(I18N.en.ui,{"\ud83d\udc8c Envoyer un message": "\ud83d\udc8c Send a message", "\ud83d\udcf1 Mon QR code": "\ud83d\udcf1 My QR code", "(ajouter un ami)": "(add a friend)", "\ud83d\ude02 On rigole !": "\ud83d\ude02 Let's laugh!", "Roue, excuses, proverbes, feu d\u2019artifice\u2026": "Wheel, excuses, proverbs, fireworks\u2026", "Tout pour tenir jusqu\u2019\u00e0 la paye": "Everything to hold on until payday", "La roue de la fortune": "Wheel of fortune", "L\u2019excuse du jour": "Excuse of the day", "Barom\u00e8tre de survie": "Survival meter", "Un peu de motivation": "A little motivation", "Le feu d\u2019artifice": "Fireworks", "\ud83d\udc8b Un peu de motivation": "\ud83d\udc8b A little motivation", "On rigole": "Let's laugh"});
+Object.assign(I18N.es.ui,{"\ud83d\udc8c Envoyer un message": "\ud83d\udc8c Enviar un mensaje", "\ud83d\udcf1 Mon QR code": "\ud83d\udcf1 Mi c\u00f3digo QR", "(ajouter un ami)": "(a\u00f1adir un amigo)", "\ud83d\ude02 On rigole !": "\ud83d\ude02 \u00a1A re\u00edr!", "Roue, excuses, proverbes, feu d\u2019artifice\u2026": "Ruleta, excusas, refranes, fuegos artificiales\u2026", "Tout pour tenir jusqu\u2019\u00e0 la paye": "Todo para aguantar hasta la paga", "La roue de la fortune": "La ruleta de la fortuna", "L\u2019excuse du jour": "La excusa del d\u00eda", "Barom\u00e8tre de survie": "Bar\u00f3metro de supervivencia", "Un peu de motivation": "Un poco de motivaci\u00f3n", "Le feu d\u2019artifice": "Los fuegos artificiales", "\ud83d\udc8b Un peu de motivation": "\ud83d\udc8b Un poco de motivaci\u00f3n", "On rigole": "A re\u00edr"});
+Object.assign(I18N.he.ui,{"\ud83d\udc8c Envoyer un message": "\ud83d\udc8c \u05dc\u05e9\u05dc\u05d5\u05d7 \u05d4\u05d5\u05d3\u05e2\u05d4", "\ud83d\udcf1 Mon QR code": "\ud83d\udcf1 \u05e7\u05d5\u05d3 \u05d4-QR \u05e9\u05dc\u05d9", "(ajouter un ami)": "(\u05dc\u05d4\u05d5\u05e1\u05d9\u05e3 \u05d7\u05d1\u05e8)", "\ud83d\ude02 On rigole !": "\ud83d\ude02 !\u05e6\u05d5\u05d7\u05e7\u05d9\u05dd", "Roue, excuses, proverbes, feu d\u2019artifice\u2026": "\u05d2\u05dc\u05d2\u05dc, \u05ea\u05d9\u05e8\u05d5\u05e6\u05d9\u05dd, \u05e4\u05ea\u05d2\u05de\u05d9\u05dd, \u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd\u2026", "Tout pour tenir jusqu\u2019\u00e0 la paye": "\u05d4\u05db\u05d5\u05dc \u05db\u05d3\u05d9 \u05dc\u05d4\u05d7\u05d6\u05d9\u05e7 \u05e2\u05d3 \u05d4\u05de\u05e9\u05db\u05d5\u05e8\u05ea", "La roue de la fortune": "\u05d2\u05dc\u05d2\u05dc \u05d4\u05de\u05d6\u05dc", "L\u2019excuse du jour": "\u05d4\u05ea\u05d9\u05e8\u05d5\u05e5 \u05e9\u05dc \u05d4\u05d9\u05d5\u05dd", "Barom\u00e8tre de survie": "\u05de\u05d3 \u05d4\u05d4\u05d9\u05e9\u05e8\u05d3\u05d5\u05ea", "Un peu de motivation": "\u05e7\u05e6\u05ea \u05de\u05d5\u05d8\u05d9\u05d1\u05e6\u05d9\u05d4", "Le feu d\u2019artifice": "\u05d4\u05d6\u05d9\u05e7\u05d5\u05e7\u05d9\u05dd", "\ud83d\udc8b Un peu de motivation": "\ud83d\udc8b \u05e7\u05e6\u05ea \u05de\u05d5\u05d8\u05d9\u05d1\u05e6\u05d9\u05d4", "On rigole": "\u05e6\u05d5\u05d7\u05e7\u05d9\u05dd"});
+Object.assign(I18N.nl.ui,{"\ud83d\udc8c Envoyer un message": "\ud83d\udc8c Een bericht sturen", "\ud83d\udcf1 Mon QR code": "\ud83d\udcf1 Mijn QR-code", "(ajouter un ami)": "(vriend toevoegen)", "\ud83d\ude02 On rigole !": "\ud83d\ude02 Even lachen!", "Roue, excuses, proverbes, feu d\u2019artifice\u2026": "Rad, smoesjes, spreekwoorden, vuurwerk\u2026", "Tout pour tenir jusqu\u2019\u00e0 la paye": "Alles om het vol te houden tot het loon komt", "La roue de la fortune": "Het rad van fortuin", "L\u2019excuse du jour": "Het smoesje van de dag", "Barom\u00e8tre de survie": "Overlevingsmeter", "Un peu de motivation": "Een beetje motivatie", "Le feu d\u2019artifice": "Het vuurwerk", "\ud83d\udc8b Un peu de motivation": "\ud83d\udc8b Een beetje motivatie", "On rigole": "Even lachen"});
 Object.assign(I18N.en.ui,{"En attendant la paye, on rigole !": "While we wait for payday, we laugh!", "En attendant la paye, on rigole ! \ud83d\ude04": "While we wait for payday, we laugh! \ud83d\ude04"});
 Object.assign(I18N.es.ui,{"En attendant la paye, on rigole !": "\u00a1Mientras llega la paga, nos re\u00edmos!", "En attendant la paye, on rigole ! \ud83d\ude04": "\u00a1Mientras llega la paga, nos re\u00edmos! \ud83d\ude04"});
 Object.assign(I18N.he.ui,{"En attendant la paye, on rigole !": "!\u05e2\u05d3 \u05e9\u05d4\u05de\u05e9\u05db\u05d5\u05e8\u05ea \u05de\u05d2\u05d9\u05e2\u05d4, \u05e6\u05d5\u05d7\u05e7\u05d9\u05dd", "En attendant la paye, on rigole ! \ud83d\ude04": "!\u05e2\u05d3 \u05e9\u05d4\u05de\u05e9\u05db\u05d5\u05e8\u05ea \u05de\u05d2\u05d9\u05e2\u05d4, \u05e6\u05d5\u05d7\u05e7\u05d9\u05dd \ud83d\ude04"});
@@ -958,7 +982,12 @@ function spinWheel(){if(wSpinning)return;track('roue');unlockFxAudio();const n=p
 $('spin').onclick=spinWheel;
 drawWheel();
 $('anotherQuote').onclick=()=>showQuote(Math.floor(Math.random()*sayings.length));
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.panel).classList.add('active');if(b.dataset.panel==='daily')showQuote(Math.floor((Date.now()-new Date(new Date().getFullYear(),0,1))/86400000)%sayings.length)});
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.panel).classList.add('active');document.body.classList.toggle('on-home',b.dataset.panel==='home')});
+document.body.classList.add('on-home');
+function funShow(id){document.querySelectorAll('.fun-card').forEach(c=>c.classList.toggle('hidden',c.id!==id));document.querySelectorAll('.fun-t').forEach(t=>t.classList.toggle('on',t.dataset.fun===id));if(id==='funQuote')showQuote(Math.floor((Date.now()-new Date(new Date().getFullYear(),0,1))/86400000)%sayings.length);if(id==='funWheel'){try{drawWheel()}catch(e){}}track('rigole/'+id);setTimeout(()=>{const c=$(id);if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60)}
+document.querySelectorAll('.fun-t').forEach(t=>t.onclick=()=>funShow(t.dataset.fun));
+$('homeFun').onclick=()=>{document.querySelector(".nav button[data-panel='rigole']").click();window.scrollTo({top:0,behavior:'smooth'})};
+$('homeSend').onclick=()=>$('quickBtn').click();$('homeQr').onclick=()=>$('qrDock').click();
 function sync(){payEdit(edId&&payList.some(p=>p.id===edId)?edId:cfg.id)}
 $('mode').onchange=()=>{$('fixedBox').classList.toggle('hidden',$('mode').value!=='fixed')};
 $('saveSettings').onclick=()=>{const i=Math.max(0,payList.findIndex(p=>p.id===edId));payList[i]={id:payList[i].id,profile:$('profile').value,mode:$('mode').value,day:+$('day').value||28,shift:$('shift').value};
