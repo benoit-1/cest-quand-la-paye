@@ -30,6 +30,7 @@
 main{max-width:540px;margin:auto}header{text-align:center;position:relative;padding:8px 4px 18px}
 h1{font:italic 700 clamp(2.25rem,9vw,3.4rem) "Playfair Display",serif;color:var(--pink);margin:4px 0;text-shadow:0 0 22px #ff4f9666}
 .tagline{color:var(--muted);margin:0;font-size:.9rem}
+.tagline.slogan{font:italic 700 clamp(1.1rem,4.6vw,1.35rem) "Playfair Display",serif;color:var(--gold);margin:2px 0 6px;text-shadow:0 0 14px #ffc85744}
 .mascot{font-size:3rem;margin:8px 0 0;filter:drop-shadow(0 0 12px #ffc85755)}
 .card{background:linear-gradient(145deg,#351126,#210c19);border:1px solid var(--line);border-radius:24px;padding:20px;margin:12px 0;box-shadow:0 12px 35px #0006}
 .eyebrow{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
@@ -304,7 +305,7 @@ main{transition:opacity .6s}
 <header>
   <div class="mascot">&#128526;&#128184;</div>
   <h1>Jour de paye</h1>
-  <p class="tagline">En attendant la paye, on rigole !</p>
+  <p class="tagline slogan">En attendant la paye, on rigole ! &#128516;</p>
   <button class="fete-chip hidden" id="feteChip"></button>
 </header>
 
@@ -656,7 +657,7 @@ main{transition:opacity .6s}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.23';const APP_DATE='2026-12-10';
+const APP_VERSION='4.24';const APP_DATE='2026-12-10';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -791,10 +792,10 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
-Object.assign(I18N.en.ui,{"En attendant la paye, on rigole !": "While we wait for payday, we laugh!"});
-Object.assign(I18N.es.ui,{"En attendant la paye, on rigole !": "\u00a1Mientras llega la paga, nos re\u00edmos!"});
-Object.assign(I18N.he.ui,{"En attendant la paye, on rigole !": "!\u05e2\u05d3 \u05e9\u05d4\u05de\u05e9\u05db\u05d5\u05e8\u05ea \u05de\u05d2\u05d9\u05e2\u05d4, \u05e6\u05d5\u05d7\u05e7\u05d9\u05dd"});
-Object.assign(I18N.nl.ui,{"En attendant la paye, on rigole !": "Tot het loon komt, lachen we!"});
+Object.assign(I18N.en.ui,{"En attendant la paye, on rigole !": "While we wait for payday, we laugh!", "En attendant la paye, on rigole ! \ud83d\ude04": "While we wait for payday, we laugh! \ud83d\ude04"});
+Object.assign(I18N.es.ui,{"En attendant la paye, on rigole !": "\u00a1Mientras llega la paga, nos re\u00edmos!", "En attendant la paye, on rigole ! \ud83d\ude04": "\u00a1Mientras llega la paga, nos re\u00edmos! \ud83d\ude04"});
+Object.assign(I18N.he.ui,{"En attendant la paye, on rigole !": "!\u05e2\u05d3 \u05e9\u05d4\u05de\u05e9\u05db\u05d5\u05e8\u05ea \u05de\u05d2\u05d9\u05e2\u05d4, \u05e6\u05d5\u05d7\u05e7\u05d9\u05dd", "En attendant la paye, on rigole ! \ud83d\ude04": "!\u05e2\u05d3 \u05e9\u05d4\u05de\u05e9\u05db\u05d5\u05e8\u05ea \u05de\u05d2\u05d9\u05e2\u05d4, \u05e6\u05d5\u05d7\u05e7\u05d9\u05dd \ud83d\ude04"});
+Object.assign(I18N.nl.ui,{"En attendant la paye, on rigole !": "Tot het loon komt, lachen we!", "En attendant la paye, on rigole ! \ud83d\ude04": "Tot het loon komt, lachen we! \ud83d\ude04"});
 Object.assign(I18N.en.ui,{"Tu es bien ": "Are you ", " ? Touche OK, ou corrige ton pr\u00e9nom.": " ? Tap OK, or fix your name.", "C\u2019est pour qui ? (son pr\u00e9nom, pour lui \u00e9viter de le taper)": "Who is it for? (their first name, so they don't have to type it)", "\u270f\ufe0f Nommer": "\u270f\ufe0f Name", "Comment s\u2019appelle cet ami ? (visible seulement chez toi)": "What's this friend's name? (only visible to you)"});
 Object.assign(I18N.es.ui,{"Tu es bien ": "\u00bfEres ", " ? Touche OK, ou corrige ton pr\u00e9nom.": " ? Toca OK o corrige tu nombre.", "C\u2019est pour qui ? (son pr\u00e9nom, pour lui \u00e9viter de le taper)": "\u00bfPara qui\u00e9n es? (su nombre, para que no tenga que escribirlo)", "\u270f\ufe0f Nommer": "\u270f\ufe0f Nombrar", "Comment s\u2019appelle cet ami ? (visible seulement chez toi)": "\u00bfC\u00f3mo se llama este amigo? (solo lo ves t\u00fa)"});
 Object.assign(I18N.he.ui,{"Tu es bien ": "\u05d0\u05ea/\u05d4 ", " ? Touche OK, ou corrige ton pr\u00e9nom.": "? \u05dc\u05d7\u05e5/\u05d9 \u05d0\u05d9\u05e9\u05d5\u05e8, \u05d0\u05d5 \u05ea\u05e7\u05df/\u05d9 \u05d0\u05ea \u05d4\u05e9\u05dd.", "C\u2019est pour qui ? (son pr\u00e9nom, pour lui \u00e9viter de le taper)": "\u05d1\u05e9\u05d1\u05d9\u05dc \u05de\u05d9? (\u05d4\u05e9\u05dd \u05e9\u05dc\u05d5, \u05db\u05d3\u05d9 \u05e9\u05dc\u05d0 \u05d9\u05e6\u05d8\u05e8\u05da \u05dc\u05d4\u05e7\u05dc\u05d9\u05d3)", "\u270f\ufe0f Nommer": "\u270f\ufe0f \u05ea\u05df \u05e9\u05dd", "Comment s\u2019appelle cet ami ? (visible seulement chez toi)": "\u05d0\u05d9\u05da \u05e7\u05d5\u05e8\u05d0\u05d9\u05dd \u05dc\u05d7\u05d1\u05e8 \u05d4\u05d6\u05d4? (\u05d2\u05dc\u05d5\u05d9 \u05e8\u05e7 \u05dc\u05da)"});
