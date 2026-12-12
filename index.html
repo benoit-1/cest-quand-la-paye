@@ -286,6 +286,11 @@ body.on-home .dock-row{display:none}
 .bub.in.new{box-shadow:0 0 0 2px var(--gold),0 0 22px #ffc85755;margin-top:10px}.bub-new{position:absolute;top:-11px;right:10px;background:var(--gold);color:#2a0f1d;font-size:.66rem;font-weight:900;border-radius:8px;padding:1px 7px;letter-spacing:.5px}
 .chat-rx{align-self:flex-start;display:flex;align-items:center;gap:4px;margin:2px 0 4px 2px}.chat-rx button{background:#24101c;border:1px solid #ff4f9644;border-radius:50%;width:38px;height:38px;padding:0;font-size:1.2rem;cursor:pointer}.chat-rx small{color:var(--muted);font-size:.75rem;margin-left:4px}
 .rx-toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translateX(-50%);z-index:90;background:#2a0f1d;border:1px solid var(--gold);color:#fff0f5;border-radius:18px;padding:12px 16px;font-weight:700;box-shadow:0 10px 30px #0009;max-width:92vw;text-align:center;animation:welPop .4s;transition:opacity .5s}.rx-toast.out{opacity:0}
+.chat-ideas .hi{background:linear-gradient(90deg,#ffc857,#ff9f43)!important;color:#3a1020!important;border-color:#ffc857!important}.chat-ideas .hi.wave{animation:hiWave .9s}@keyframes hiWave{20%,60%{transform:rotate(-8deg)}40%,80%{transform:rotate(8deg)}}
+.undo-bar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);z-index:95;display:flex;align-items:center;gap:8px;width:min(440px,94vw);box-sizing:border-box;background:#2a0f1d;border:2px solid var(--gold);border-radius:20px;padding:12px 10px 12px 14px;box-shadow:0 12px 40px #000c;animation:welPop .3s;transition:opacity .3s}
+.ub-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ub-t b{font-size:.82rem;color:var(--gold)}.ub-t span{font-size:.98rem;font-weight:700;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;word-break:break-word}
+.ub-no{flex:none;width:42px;height:42px;padding:0;border-radius:50%;background:#ffffff14;border:1px solid #ffffff33;color:#fff0f5;font-size:1.1rem;cursor:pointer}
+.ub-ok{flex:none;background:linear-gradient(90deg,#ff4f96,#ff8a6a);color:#fff;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 4px 14px #ff4f9666}.undo-bar.out{opacity:0}
 </style>
 </head>
 <body>
@@ -549,7 +554,7 @@ body.on-home .dock-row{display:none}
   <div class="chat">
     <div class="chat-h"><button class="replay" id="chatBack" aria-label="Retour">&#8592;</button><span class="chat-av" id="chatAv"></span><b id="chatName"></b><button class="replay" id="chatRename" aria-label="Renommer">&#9999;&#65039;</button></div>
     <div class="chat-body" id="chatBody"></div>
-    <div class="chat-ideas"><button id="chatFun">&#128514; Une id&#233;e dr&#244;le</button><button id="chatLove">&#128150; Un mot doux</button><button id="chatMine">&#128221; Mes phrases</button></div>
+    <div class="chat-ideas"><button id="chatHi" class="hi">&#128075; Coucou !</button><button id="chatFun">&#128514; Une id&#233;e dr&#244;le</button><button id="chatLove">&#128150; Un mot doux</button><button id="chatMine">&#128221; Mes phrases</button></div>
     <div class="chat-in"><textarea id="chatText" maxlength="200" rows="1" placeholder="&#201;cris ta phrase&#8230;"></textarea><button class="primary" id="chatSend" aria-label="Envoyer">&#10148;</button></div>
   </div>
 </div>
@@ -749,7 +754,7 @@ body.on-home .dock-row{display:none}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.29';const APP_DATE='2026-12-11';
+const APP_VERSION='4.30';const APP_DATE='2026-12-11';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -884,6 +889,18 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
+Object.assign(I18N.en.ui,{"Envoyer \u00e0 ": "Send to ", "\u2705 Envoyer": "\u2705 Send", "Annuler": "Cancel"});
+Object.assign(I18N.es.ui,{"Envoyer \u00e0 ": "\u00bfEnviar a ", "\u2705 Envoyer": "\u2705 Enviar", "Annuler": "Cancelar"});
+Object.assign(I18N.he.ui,{"Envoyer \u00e0 ": "\u05dc\u05e9\u05dc\u05d5\u05d7 \u05dc", "\u2705 Envoyer": "\u2705 \u05dc\u05e9\u05dc\u05d5\u05d7", "Annuler": "\u05d1\u05d9\u05d8\u05d5\u05dc"});
+Object.assign(I18N.nl.ui,{"Envoyer \u00e0 ": "Versturen naar ", "\u2705 Envoyer": "\u2705 Versturen", "Annuler": "Annuleren"});
+Object.assign(I18N.en.ui,{"\u21a9\ufe0f Annuler": "\u21a9\ufe0f Undo", "Envoi \u00e0 ": "Sending to ", "Envoi annul\u00e9 \u270b": "Sending cancelled \u270b"});
+Object.assign(I18N.es.ui,{"\u21a9\ufe0f Annuler": "\u21a9\ufe0f Deshacer", "Envoi \u00e0 ": "Enviando a ", "Envoi annul\u00e9 \u270b": "Env\u00edo cancelado \u270b"});
+Object.assign(I18N.he.ui,{"\u21a9\ufe0f Annuler": "\u21a9\ufe0f \u05d1\u05d9\u05d8\u05d5\u05dc", "Envoi \u00e0 ": "\u05e9\u05d5\u05dc\u05d7 \u05dc", "Envoi annul\u00e9 \u270b": "\u05d4\u05e9\u05dc\u05d9\u05d7\u05d4 \u05d1\u05d5\u05d8\u05dc\u05d4 \u270b"});
+Object.assign(I18N.nl.ui,{"\u21a9\ufe0f Annuler": "\u21a9\ufe0f Annuleren", "Envoi \u00e0 ": "Verzenden naar ", "Envoi annul\u00e9 \u270b": "Verzenden geannuleerd \u270b"});
+Object.assign(I18N.en.ui,{"\ud83d\udc4b Coucou !": "\ud83d\udc4b Hi there!", "\u23f3 Attends un peu": "\u23f3 Wait a bit"});
+Object.assign(I18N.es.ui,{"\ud83d\udc4b Coucou !": "\ud83d\udc4b \u00a1Holaaa!", "\u23f3 Attends un peu": "\u23f3 Espera un poco"});
+Object.assign(I18N.he.ui,{"\ud83d\udc4b Coucou !": "\ud83d\udc4b !\u05d4\u05d9\u05d9", "\u23f3 Attends un peu": "\u23f3 \u05d7\u05db\u05d4 \u05e7\u05e6\u05ea"});
+Object.assign(I18N.nl.ui,{"\ud83d\udc4b Coucou !": "\ud83d\udc4b Hoi!", "\u23f3 Attends un peu": "\u23f3 Even wachten"});
 Object.assign(I18N.en.ui,{" t'a \u00e9crit !": " wrote to you!", "\u21a9\ufe0f R\u00e9pondre \u00e0 ": "\u21a9\ufe0f Reply to ", "Ta r\u00e9action : ": "Your reaction: ", "Touche un emoji : ": "Tap an emoji: ", " re\u00e7oit ta r\u00e9action": " gets your reaction", " a r\u00e9agi ": " reacted ", "a r\u00e9agi ": "reacted ", "NOUVEAU": "NEW", "R\u00e9agir ": "React ", "\u2190 r\u00e9agir": "\u2190 react", "\u2b50 Garder": "\u2b50 Keep"});
 Object.assign(I18N.es.ui,{" t'a \u00e9crit !": " te ha escrito!", "\u21a9\ufe0f R\u00e9pondre \u00e0 ": "\u21a9\ufe0f Responder a ", "Ta r\u00e9action : ": "Tu reacci\u00f3n: ", "Touche un emoji : ": "Toca un emoji: ", " re\u00e7oit ta r\u00e9action": " recibe tu reacci\u00f3n", " a r\u00e9agi ": " ha reaccionado ", "a r\u00e9agi ": "ha reaccionado ", "NOUVEAU": "NUEVO", "R\u00e9agir ": "Reaccionar ", "\u2190 r\u00e9agir": "\u2190 reaccionar", "\u2b50 Garder": "\u2b50 Guardar"});
 Object.assign(I18N.he.ui,{" t'a \u00e9crit !": " \u05db\u05ea\u05d1/\u05d4 \u05dc\u05da!", "\u21a9\ufe0f R\u00e9pondre \u00e0 ": "\u21a9\ufe0f \u05dc\u05e2\u05e0\u05d5\u05ea \u05dc", "Ta r\u00e9action : ": "\u05d4\u05ea\u05d2\u05d5\u05d1\u05d4 \u05e9\u05dc\u05da: ", "Touche un emoji : ": "\u05d2\u05e2 \u05d1\u05d0\u05d9\u05de\u05d5\u05d2'\u05d9: ", " re\u00e7oit ta r\u00e9action": " \u05d9\u05e7\u05d1\u05dc/\u05ea\u05e7\u05d1\u05dc \u05d0\u05ea \u05d4\u05ea\u05d2\u05d5\u05d1\u05d4 \u05e9\u05dc\u05da", " a r\u00e9agi ": " \u05d4\u05d2\u05d9\u05d1/\u05d4 ", "a r\u00e9agi ": "\u05d4\u05d2\u05d9\u05d1/\u05d4 ", "NOUVEAU": "\u05d7\u05d3\u05e9", "R\u00e9agir ": "\u05dc\u05d4\u05d2\u05d9\u05d1 ", "\u2190 r\u00e9agir": "\u2190 \u05dc\u05d4\u05d2\u05d9\u05d1", "\u2b50 Garder": "\u2b50 \u05dc\u05e9\u05de\u05d5\u05e8"});
@@ -1496,7 +1513,7 @@ function initial(n){n=String(n||'').trim();return n?[...n][0].toUpperCase():'\ud
 function rxKey(m){return String(m&&(m.id||m.at)||'')}
 function rxFx(e){try{unlockFxAudio();if(e==='\u2764\ufe0f'||e==='\ud83d\ude4f')heartsBurst(28);else if(e==='\ud83d\ude22')heartsBurst(12);else confettiBurst(e==='\ud83d\ude02'?140:80);popSound()}catch(x){}}
 function rxSend(m,e,fr){const R=store.get('touche-rx',{}),k=rxKey(m);rxFx(e);if(!fr||!k||R[k])return false;R[k]={e,at:Date.now()};
-  const lim=Date.now()-KEEP_MS;Object.keys(R).forEach(x=>{if(R[x].at<lim)delete R[x]});store.set('touche-rx',R);sendDirect(fr,rxText(e,m.text||m.t),document.createElement('button'));track('reaction');return true}
+  const lim=Date.now()-KEEP_MS;Object.keys(R).forEach(x=>{if(R[x].at<lim)delete R[x]});store.set('touche-rx',R);sendDirect(fr,rxText(e,m.text||m.t),document.createElement('button')).then(ok=>{if(!ok){const R2=store.get('touche-rx',{});delete R2[k];store.set('touche-rx',R2);try{if(chatFid)chatRender()}catch(x){}}});track('reaction');return true}
 function rxToast(m){const p=rxParse(m.text);const d=document.createElement('div');d.className='rx-toast';d.textContent=(m.name||tr('Un ami'))+tr(' a r\u00e9agi ')+(p?p.e:'')+(p&&p.s?' \u00b7 '+Q(p.s):'');document.body.append(d);setTimeout(()=>d.classList.add('out'),3200);setTimeout(()=>d.remove(),3800);try{popSound();if(p&&(p.e==='\u2764\ufe0f'||p.e==='\ud83d\ude4f'))heartsBurst(14);else confettiBurst(50)}catch(e){}renderBadge()}
 function recvSetup(m){const fr=m.from&&m.from!==APP_ID&&MSG.friends.find(f=>f.id===m.from);const done=(store.get('touche-rx',{})[rxKey(m)]||{}).e;
   $('recvAv').textContent=m.from===APP_ID?'\ud83d\ude0e':initial(m.name);$('recvWhen').textContent=m.at?ago(m.at):'';
@@ -1607,7 +1624,18 @@ async function inviteGo(){if(!MSG.code)return;let who='';try{who=(prompt(tr('C\u
   const text=myNm()+tr(" t'invite sur \u00ab Jour de paye \u00bb \ud83d\udc8c Mon code : ")+MSG.code;
   try{if(navigator.share){await navigator.share({title:tr('Jour de paye'),text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url);msgStatus(tr('Lien copi\u00e9 ! Colle-le dans ton message. \ud83d\udc96'))}catch(e){msgStatus(url)}};
-async function sendDirect(f,t,btn){if(!MSG.ready)return false;if(!myName.trim()){nameBanner(f.name,()=>{if(myName.trim())setTimeout(()=>btn.click(),50)},null,true);track('prenom-avant-envoi');return false}const F=window.FB;btn.disabled=true;let ok=false;const orig=btn.textContent;
+// Garde-fou anti-erreur : on relit son message, puis on confirme avec \u00ab Envoyer \u00bb
+let undoCur=null;
+function undoWait(f,t){if(undoCur){undoCur.no()}return new Promise(res=>{const d=document.createElement('div');d.className='undo-bar';
+  const tx=document.createElement('div');tx.className='ub-t';const h=document.createElement('b');h.textContent=tr('Envoyer \u00e0 ')+f.name+' ?';
+  const q=document.createElement('span');const rp=isRx(t)&&rxParse(t);q.textContent=rp?tr('Ta r\u00e9action : ')+rp.e:t;tx.append(h,q);
+  const no=document.createElement('button');no.className='ub-no';no.textContent='\u2715';no.setAttribute('aria-label',tr('Annuler'));
+  const ok=document.createElement('button');ok.className='ub-ok';ok.textContent=tr('\u2705 Envoyer');d.append(tx,no,ok);document.body.append(d);
+  let done=false;function fin(v){if(done)return;done=true;if(undoCur&&undoCur.d===d)undoCur=null;d.classList.add('out');setTimeout(()=>d.remove(),300);if(!v)track('envoi-annule');res(v)}
+  ok.onclick=()=>fin(true);no.onclick=()=>{fin(false);try{msgStatus(tr('Envoi annul\u00e9 \u270b'))}catch(e){}try{const q2=$('qsStatus');if(q2)q2.textContent=tr('Envoi annul\u00e9 \u270b')}catch(e){}};
+  undoCur={d,no:()=>fin(false)};setTimeout(()=>{try{ok.focus()}catch(e){}},50)})}
+async function sendDirect(f,t,btn){if(!MSG.ready)return false;if(myName.trim()){const b0=btn.textContent;btn.disabled=true;btn.textContent='\u23f3';const ok=await undoWait(f,t);btn.disabled=false;btn.textContent=b0;if(!ok)return false}return sendDirectNow(f,t,btn)}
+async function sendDirectNow(f,t,btn){if(!MSG.ready)return false;if(!myName.trim()){nameBanner(f.name,()=>{if(myName.trim())setTimeout(()=>btn.click(),50)},null,true);track('prenom-avant-envoi');return false}const F=window.FB;btn.disabled=true;let ok=false;const orig=btn.textContent;
   if(navigator.onLine===false){btn.textContent='\u26a0\ufe0f '+f.name;msgStatus(tr('Pas de connexion Internet : r\u00e9essaie dans un instant.'));setTimeout(()=>{btn.disabled=false;btn.textContent=orig},2500);return false}
   try{const w=F.addDoc(F.collection(F.db,'users',f.id,'inbox'),{from:MSG.uid,name:myNm(),text:String(t).slice(0,200),at:F.serverTimestamp()});
     const slow=await Promise.race([w.then(()=>false),new Promise(r=>setTimeout(()=>r(true),12000))]);
@@ -1640,7 +1668,7 @@ function qsRender(){const L=$('qsPhrases');L.textContent='';const list=qsMode===
   else MSG.friends.forEach(f=>{const b=document.createElement('button');b.className='primary';b.textContent='\ud83d\udc8c '+f.name;
     b.onclick=async()=>{let own=$('qsText').value.trim();if(own&&qsMode==='fw'&&!isFw(own))own='\ud83c\udf86 '+own;const t=own||qsSel;if(!t){$('qsStatus').textContent=tr('Choisis d\u2019abord une phrase \ud83d\udc46');return}
       if(own){$('qsText').value='';qsSel=own}
-      if(await sendDirect(f,t,b)){$('qsStatus').textContent='\u2705 '+tr('Envoy\u00e9 \u00e0 ')+f.name+' !';setTimeout(()=>{qsClose();document.querySelector(".nav button[data-panel='home']").click();window.scrollTo({top:0,behavior:'smooth'})},1300)}};F.append(b)});
+      if(await (own?sendDirectNow:sendDirect)(f,t,b)){$('qsStatus').textContent='\u2705 '+tr('Envoy\u00e9 \u00e0 ')+f.name+' !';setTimeout(()=>{qsClose();document.querySelector(".nav button[data-panel='home']").click();window.scrollTo({top:0,behavior:'smooth'})},1300)}};F.append(b)});
   const n=MSG.ready?unseenCount():0;$('qsInbox').classList.toggle('hidden',!n);if(n)$('qsInbox').textContent='\ud83d\udcec '+n+' '+(n>1?tr('phrases re\u00e7ues \u2014 les voir'):tr('phrase re\u00e7ue \u2014 la voir'))}
 function qsOpenWith(t){qsOpen();$('qsText').value=String(t||'').slice(0,200);try{$('qsText').dispatchEvent(new Event('input'))}catch(e){}track('phrase-du-jour-envoi')}
 function qsOpen(){qsMode='fun';$('qsTabFun').classList.add('sel');$('qsTabLove').classList.remove('sel');$('qsTabFw').classList.remove('sel');document.querySelector('.qs').classList.remove('love');qsSel=null;$('qsStatus').textContent='';$('qsText').value='';$('qsText').style.height='';qsRender();$('quickModal').classList.remove('hidden')}
@@ -1678,12 +1706,15 @@ function chatClose(){chatFid=null;$('chatModal').classList.add('hidden');renderM
 $('chatBack').onclick=chatClose;
 $('chatRename').onclick=()=>{const f=chatFriend();if(!f)return;const v=prompt(tr('Nouveau nom pour cet ami :'),f.name);if(v===null)return;const t=v.trim().slice(0,24);const nk=store.get('touche-nick',{});if(t)nk[f.id]=t;else delete nk[f.id];store.set('touche-nick',nk);refreshFriendNames();chatRender()};
 $('chatText').addEventListener('input',chatFit);$('chatText').addEventListener('focus',()=>setTimeout(()=>{const b=$('chatBody');b.scrollTop=b.scrollHeight},300));
+$('chatHi').onclick=async()=>{const f=chatFriend();if(!f)return;const C=store.get('touche-hi',{}),b=$('chatHi');
+  if(C[f.id]&&Date.now()-C[f.id]<60e3){b.textContent=tr('\u23f3 Attends un peu');setTimeout(()=>b.textContent=tr('\ud83d\udc4b Coucou !'),1800);return}
+  if(await sendDirect(f,tr('\ud83d\udc4b Coucou !'),b)){C[f.id]=Date.now();store.set('touche-hi',C);track('coucou');try{b.classList.add('wave');setTimeout(()=>b.classList.remove('wave'),900)}catch(e){}chatRender.done=false;chatRender()}};
 $('chatFun').onclick=()=>{$('chatText').value=pick(IDEAS);chatFit()};
 $('chatLove').onclick=()=>{$('chatText').value=pick(LP(LOVE));chatFit()};
 $('chatMine').onclick=()=>{if(!phrases.length){$('chatText').value=pick(IDEAS)}else{$('chatText').value=phrases[mineIdx%phrases.length];mineIdx++}chatFit()};
 $('chatSend').dataset.okText='\u2705';
 $('chatSend').onclick=async()=>{const f=chatFriend(),t=$('chatText').value.trim();if(!f||!t){$('chatText').focus();return}
-  if(await sendDirect(f,t,$('chatSend'))){$('chatText').value='';chatFit();chatRender.done=false;chatRender()}};
+  if(await sendDirectNow(f,t,$('chatSend'))){$('chatText').value='';chatFit();chatRender.done=false;chatRender()}};
 $('chatText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();$('chatSend').click()}});
 
 // --- Relance honn\u00eate : un vrai petit message sign\u00e9 par l'appli (pas un faux message d'ami)
