@@ -291,6 +291,13 @@ body.on-home .dock-row{display:none}
 .ub-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ub-t b{font-size:.82rem;color:var(--gold)}.ub-t span{font-size:.98rem;font-weight:700;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;word-break:break-word}
 .ub-no{flex:none;width:42px;height:42px;padding:0;border-radius:50%;background:#ffffff14;border:1px solid #ffffff33;color:#fff0f5;font-size:1.1rem;cursor:pointer}
 .ub-ok{flex:none;background:linear-gradient(90deg,#ff4f96,#ff8a6a);color:#fff;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 4px 14px #ff4f9666}.undo-bar.out{opacity:0}
+.defi{text-align:left;border-radius:20px;padding:12px 14px;background:linear-gradient(135deg,#3b2a0a,#2a0f1d);border:1px solid var(--gold)}
+.defi-t{font-weight:900;color:var(--gold);font-size:.95rem;letter-spacing:.3px}.defi-x{font-size:.92rem;margin-top:3px}
+.defi-row{display:flex;align-items:center;gap:10px;margin-top:8px}.defi-dots{display:flex;gap:8px}.dd{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;border:2px dashed #ffc85788}.dd.ok{border:2px solid var(--gold);background:#ffc85733}
+.defi-rw{margin-left:auto;font-size:.78rem;color:var(--muted);text-align:right;line-height:1.3}
+.defi-go{margin-top:10px;width:100%;background:linear-gradient(90deg,#ffc857,#ff9f43);color:#3a1020;border:0;border-radius:14px;padding:10px;font:inherit;font-weight:900;cursor:pointer}
+.defi.won{background:linear-gradient(135deg,#4a3a0a,#2a0f1d);box-shadow:0 0 22px #ffc85744}
+.lvl-troph{font-weight:800;color:var(--gold);margin:6px 0 10px}.alone-p{margin:0 0 8px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -387,6 +394,9 @@ body.on-home .dock-row{display:none}
   <div class="home-acts">
     <button class="primary big-act" id="homeSend">&#128140; Envoyer un message</button>
     <button class="secondary big-act" id="homeQr">&#128241; Mon QR code</button>
+    <div class="defi hidden" id="defi"><div class="defi-t" id="defiT">&#127937; D&#233;fi avant la paye</div><div class="defi-x" id="defiX"></div>
+      <div class="defi-row"><span class="defi-dots" id="defiDots"></span><span class="defi-rw" id="defiRw"></span></div>
+      <button class="defi-go" id="defiGo">&#127873; Inviter un ami</button></div>
     <button class="lvl-mini" id="lvlMini"><span class="lvl-ico" id="lvlIco">&#128075;</span><span class="lvl-txt"><b id="lvlTitle"></b><span id="lvlNext"></span><span class="lvl-bar"><i id="lvlBar"></i></span></span></button>
   </div>
 </section>
@@ -458,15 +468,25 @@ body.on-home .dock-row{display:none}
     <div class="lvl-steps" id="lvlSteps"></div>
     <div class="bar"><div class="fill" id="lvlBar2"></div></div>
     <p class="lvl-next2" id="lvlNext2"></p>
+    <p class="lvl-troph hidden" id="lvlTroph"></p>
     <button class="fun-go lvl-inv" id="lvlInvite"><span>&#127873; Inviter un ami</span></button>
     <button class="secondary hidden" id="lvlShare">&#127941; Envoyer mon badge &#224; mes amis</button>
     <p class="lvl-next2">&#127881; &#192; chaque nouveau niveau : des confettis, et ton badge &#224; envoyer si tu veux.</p>
   </div>
 </section>
+<div class="lvl-up hidden" id="alone" role="dialog" aria-label="Invite un ami">
+  <div class="lvl-up-box">
+    <div class="lvl-up-ico">&#128546;</div>
+    <div class="lvl-up-t">C&#8217;est calme ici&#8230;</div>
+    <p class="alone-p">Tu n&#8217;as pas encore d&#8217;ami dans l&#8217;appli.<br>Invite un pote, <b>on rigole mieux &#224; deux !</b></p>
+    <button class="primary" id="aloneGo">&#127873; Inviter un ami</button>
+    <button class="secondary" id="aloneLater">Plus tard</button>
+  </div>
+</div>
 <div class="lvl-up hidden" id="lvlUp" role="dialog" aria-label="Nouveau niveau">
   <div class="lvl-up-box">
     <div class="lvl-up-ico" id="lvlUpIco">&#129353;</div>
-    <div class="lvl-up-t">Nouveau niveau !</div>
+    <div class="lvl-up-t" id="lvlUpT">Nouveau niveau !</div>
     <div class="lvl-up-n" id="lvlUpName"></div>
     <button class="primary" id="lvlUpSend">&#127941; Envoyer mon badge &#224; mes amis</button>
     <button class="secondary" id="lvlUpClose">Plus tard</button>
@@ -754,7 +774,7 @@ body.on-home .dock-row{display:none}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION='4.30';const APP_DATE='2026-12-11';
+const APP_VERSION='4.31';const APP_DATE='2026-12-12';
 // --- Compteur anonyme (GoatCounter) : aucun nom, aucune phrase, juste des \u00e9v\u00e9nements
 const GC={q:[],sent:{}};
 function gcLocal(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
@@ -889,6 +909,18 @@ Object.assign(I18N.en.ui,{"Version": "Version"});
 Object.assign(I18N.es.ui,{"Version": "Versi\u00f3n"});
 Object.assign(I18N.he.ui,{"Version": "\u05d2\u05e8\u05e1\u05d4"});
 Object.assign(I18N.nl.ui,{"Version": "Versie"});
+Object.assign(I18N.en.ui,{"D\u00e9fi r\u00e9ussi !": "Challenge won!", "\ud83c\udfc6 Envoyer mon troph\u00e9e \u00e0 mes amis": "\ud83c\udfc6 Send my trophy to my friends"});
+Object.assign(I18N.es.ui,{"D\u00e9fi r\u00e9ussi !": "\u00a1Reto conseguido!", "\ud83c\udfc6 Envoyer mon troph\u00e9e \u00e0 mes amis": "\ud83c\udfc6 Enviar mi trofeo a mis amigos"});
+Object.assign(I18N.he.ui,{"D\u00e9fi r\u00e9ussi !": "!\u05d4\u05d0\u05ea\u05d2\u05e8 \u05d4\u05d5\u05e9\u05dc\u05dd", "\ud83c\udfc6 Envoyer mon troph\u00e9e \u00e0 mes amis": "\ud83c\udfc6 \u05dc\u05e9\u05dc\u05d5\u05d7 \u05d0\u05ea \u05d4\u05d2\u05d1\u05d9\u05e2 \u05e9\u05dc\u05d9 \u05dc\u05d7\u05d1\u05e8\u05d9\u05dd"});
+Object.assign(I18N.nl.ui,{"D\u00e9fi r\u00e9ussi !": "Uitdaging gehaald!", "\ud83c\udfc6 Envoyer mon troph\u00e9e \u00e0 mes amis": "\ud83c\udfc6 Mijn trofee naar mijn vrienden sturen"});
+Object.assign(I18N.en.ui,{"Tu gagnes un troph\u00e9e": "You earn a trophy"});
+Object.assign(I18N.es.ui,{"Tu gagnes un troph\u00e9e": "Ganas un trofeo"});
+Object.assign(I18N.he.ui,{"Tu gagnes un troph\u00e9e": "\u05d6\u05db\u05d9\u05ea \u05d1\u05d2\u05d1\u05d9\u05e2"});
+Object.assign(I18N.nl.ui,{"Tu gagnes un troph\u00e9e": "Je wint een trofee"});
+Object.assign(I18N.en.ui,{"\ud83c\udfc1 D\u00e9fi avant la paye": "\ud83c\udfc1 Pre-payday challenge", "\ud83c\udfc6 D\u00e9fi r\u00e9ussi !": "\ud83c\udfc6 Challenge won!", "Bravo ! Un nouveau d\u00e9fi t\u2019attend apr\u00e8s ta paye du ": "Well done! A new challenge awaits after your payday on ", "Invite ": "Invite ", " amis avant le ": " friends before ", "\ud83c\udf81 R\u00e9compense : un troph\u00e9e \ud83c\udfc6": "\ud83c\udf81 Reward: a trophy \ud83c\udfc6", "d\u00e9fis r\u00e9ussis": "challenges won", "d\u00e9fi r\u00e9ussi": "challenge won", "D\u00e9fi r\u00e9ussi ! Tu gagnes un troph\u00e9e": "Challenge won! You earn a trophy", "\ud83c\udfc6 J\u2019ai r\u00e9ussi le d\u00e9fi \u00ab 2 amis avant la paye \u00bb sur Jour de paye ! \u00c0 toi de jouer \ud83d\ude04": "\ud83c\udfc6 I won the \u201c2 friends before payday\u201d challenge on Payday! Your turn \ud83d\ude04", "C\u2019est calme ici\u2026": "It's quiet in here\u2026", "Tu n\u2019as pas encore d\u2019ami dans l\u2019appli.": "You don't have any friends in the app yet.", "Invite un pote, ": "Invite a mate, ", "on rigole mieux \u00e0 deux !": "it's more fun with two!"});
+Object.assign(I18N.es.ui,{"\ud83c\udfc1 D\u00e9fi avant la paye": "\ud83c\udfc1 Reto antes de la paga", "\ud83c\udfc6 D\u00e9fi r\u00e9ussi !": "\ud83c\udfc6 \u00a1Reto conseguido!", "Bravo ! Un nouveau d\u00e9fi t\u2019attend apr\u00e8s ta paye du ": "\u00a1Bravo! Te espera un nuevo reto despu\u00e9s de tu paga del ", "Invite ": "Invita a ", " amis avant le ": " amigos antes del ", "\ud83c\udf81 R\u00e9compense : un troph\u00e9e \ud83c\udfc6": "\ud83c\udf81 Premio: un trofeo \ud83c\udfc6", "d\u00e9fis r\u00e9ussis": "retos conseguidos", "d\u00e9fi r\u00e9ussi": "reto conseguido", "D\u00e9fi r\u00e9ussi ! Tu gagnes un troph\u00e9e": "\u00a1Reto conseguido! Ganas un trofeo", "\ud83c\udfc6 J\u2019ai r\u00e9ussi le d\u00e9fi \u00ab 2 amis avant la paye \u00bb sur Jour de paye ! \u00c0 toi de jouer \ud83d\ude04": "\ud83c\udfc6 \u00a1He conseguido el reto \u00ab2 amigos antes de la paga\u00bb en D\u00eda de paga! Te toca \ud83d\ude04", "C\u2019est calme ici\u2026": "Esto est\u00e1 muy tranquilo\u2026", "Tu n\u2019as pas encore d\u2019ami dans l\u2019appli.": "A\u00fan no tienes amigos en la app.", "Invite un pote, ": "Invita a un colega, ", "on rigole mieux \u00e0 deux !": "\u00a1nos re\u00edmos m\u00e1s entre dos!"});
+Object.assign(I18N.he.ui,{"\ud83c\udfc1 D\u00e9fi avant la paye": "\ud83c\udfc1 \u05d0\u05ea\u05d2\u05e8 \u05dc\u05e4\u05e0\u05d9 \u05d4\u05de\u05e9\u05db\u05d5\u05e8\u05ea", "\ud83c\udfc6 D\u00e9fi r\u00e9ussi !": "\ud83c\udfc6 !\u05d4\u05d0\u05ea\u05d2\u05e8 \u05d4\u05d5\u05e9\u05dc\u05dd", "Bravo ! Un nouveau d\u00e9fi t\u2019attend apr\u00e8s ta paye du ": "\u05db\u05dc \u05d4\u05db\u05d1\u05d5\u05d3! \u05d0\u05ea\u05d2\u05e8 \u05d7\u05d3\u05e9 \u05de\u05d7\u05db\u05d4 \u05dc\u05da \u05d0\u05d7\u05e8\u05d9 \u05d4\u05de\u05e9\u05db\u05d5\u05e8\u05ea \u05e9\u05dc ", "Invite ": "\u05d4\u05d6\u05de\u05df ", " amis avant le ": " \u05d7\u05d1\u05e8\u05d9\u05dd \u05dc\u05e4\u05e0\u05d9 ", "\ud83c\udf81 R\u00e9compense : un troph\u00e9e \ud83c\udfc6": "\ud83c\udf81 \u05e4\u05e8\u05e1: \u05d2\u05d1\u05d9\u05e2 \ud83c\udfc6", "d\u00e9fis r\u00e9ussis": "\u05d0\u05ea\u05d2\u05e8\u05d9\u05dd \u05e9\u05d4\u05d5\u05e9\u05dc\u05de\u05d5", "d\u00e9fi r\u00e9ussi": "\u05d0\u05ea\u05d2\u05e8 \u05e9\u05d4\u05d5\u05e9\u05dc\u05dd", "D\u00e9fi r\u00e9ussi ! Tu gagnes un troph\u00e9e": "!\u05d4\u05d0\u05ea\u05d2\u05e8 \u05d4\u05d5\u05e9\u05dc\u05dd! \u05d6\u05db\u05d9\u05ea \u05d1\u05d2\u05d1\u05d9\u05e2", "\ud83c\udfc6 J\u2019ai r\u00e9ussi le d\u00e9fi \u00ab 2 amis avant la paye \u00bb sur Jour de paye ! \u00c0 toi de jouer \ud83d\ude04": "\ud83c\udfc6 \u05d4\u05e9\u05dc\u05de\u05ea\u05d9 \u05d0\u05ea \u05d4\u05d0\u05ea\u05d2\u05e8 \u00ab2 \u05d7\u05d1\u05e8\u05d9\u05dd \u05dc\u05e4\u05e0\u05d9 \u05d4\u05de\u05e9\u05db\u05d5\u05e8\u05ea\u00bb \u05d1\u05d9\u05d5\u05dd \u05de\u05e9\u05db\u05d5\u05e8\u05ea! \u05ea\u05d5\u05e8\u05da \ud83d\ude04", "C\u2019est calme ici\u2026": "\u2026\u05e9\u05e7\u05d8 \u05db\u05d0\u05df", "Tu n\u2019as pas encore d\u2019ami dans l\u2019appli.": "\u05e2\u05d3\u05d9\u05d9\u05df \u05d0\u05d9\u05df \u05dc\u05da \u05d7\u05d1\u05e8\u05d9\u05dd \u05d1\u05d0\u05e4\u05dc\u05d9\u05e7\u05e6\u05d9\u05d4.", "Invite un pote, ": "\u05d4\u05d6\u05de\u05df \u05d7\u05d1\u05e8, ", "on rigole mieux \u00e0 deux !": "!\u05e6\u05d5\u05d7\u05e7\u05d9\u05dd \u05d9\u05d5\u05ea\u05e8 \u05d1\u05e9\u05e0\u05d9\u05d9\u05dd"});
+Object.assign(I18N.nl.ui,{"\ud83c\udfc1 D\u00e9fi avant la paye": "\ud83c\udfc1 Uitdaging v\u00f3\u00f3r betaaldag", "\ud83c\udfc6 D\u00e9fi r\u00e9ussi !": "\ud83c\udfc6 Uitdaging gehaald!", "Bravo ! Un nouveau d\u00e9fi t\u2019attend apr\u00e8s ta paye du ": "Bravo! Nieuwe uitdaging na je betaaldag van ", "Invite ": "Nodig ", " amis avant le ": " vrienden uit v\u00f3\u00f3r ", "\ud83c\udf81 R\u00e9compense : un troph\u00e9e \ud83c\udfc6": "\ud83c\udf81 Beloning: een trofee \ud83c\udfc6", "d\u00e9fis r\u00e9ussis": "uitdagingen gehaald", "d\u00e9fi r\u00e9ussi": "uitdaging gehaald", "D\u00e9fi r\u00e9ussi ! Tu gagnes un troph\u00e9e": "Uitdaging gehaald! Je wint een trofee", "\ud83c\udfc6 J\u2019ai r\u00e9ussi le d\u00e9fi \u00ab 2 amis avant la paye \u00bb sur Jour de paye ! \u00c0 toi de jouer \ud83d\ude04": "\ud83c\udfc6 Ik heb de uitdaging \u00ab2 vrienden v\u00f3\u00f3r betaaldag\u00bb gehaald op Betaaldag! Jij bent \ud83d\ude04", "C\u2019est calme ici\u2026": "Het is hier stil\u2026", "Tu n\u2019as pas encore d\u2019ami dans l\u2019appli.": "Je hebt nog geen vrienden in de app.", "Invite un pote, ": "Nodig een maat uit, ", "on rigole mieux \u00e0 deux !": "met z'n twee\u00ebn lachen we meer!"});
 Object.assign(I18N.en.ui,{"Envoyer \u00e0 ": "Send to ", "\u2705 Envoyer": "\u2705 Send", "Annuler": "Cancel"});
 Object.assign(I18N.es.ui,{"Envoyer \u00e0 ": "\u00bfEnviar a ", "\u2705 Envoyer": "\u2705 Enviar", "Annuler": "Cancelar"});
 Object.assign(I18N.he.ui,{"Envoyer \u00e0 ": "\u05dc\u05e9\u05dc\u05d5\u05d7 \u05dc", "\u2705 Envoyer": "\u2705 \u05dc\u05e9\u05dc\u05d5\u05d7", "Annuler": "\u05d1\u05d9\u05d8\u05d5\u05dc"});
@@ -1605,17 +1637,45 @@ function renderLevel(){let n=lvlLoaded?friendCount():store.get('touche-frn',0);i
   const st=$('lvlSteps');st.textContent='';LEVELS.forEach((l,i)=>{const d=document.createElement('div');d.className='lvl-st'+(i<k?' ok':i===k?' cur':'');
     const b=document.createElement('b');b.textContent=l.i;d.append(b,document.createTextNode(l.n+(l.n<=1?tr(' ami'):tr(' amis'))));const t=document.createElement('small');t.textContent=tr(l.t);d.appendChild(t);st.appendChild(d)});
   $('lvlShare').classList.toggle('hidden',!cur);
+  try{renderDefi(n)}catch(e){}
   if(!lvlLoaded)return;
+  try{aloneCheck(n)}catch(e){}
   const seen=store.get('touche-lvl',null);
   if(seen===null){store.set('touche-lvl',k);return}
   if(k>seen){store.set('touche-lvl',k);lvlCelebrate(cur)}else if(k<seen)store.set('touche-lvl',k)}
 function lvlBadgeText(){const k=lvlOf(friendCount()),c=LEVELS[k];if(!c)return '';return c.i+' '+tr('Je suis \u00ab ')+tr(c.t)+tr(' \u00bb sur Jour de paye avec ')+friendCount()+tr(' amis ! Et toi ? \ud83d\ude04')}
-function lvlCelebrate(c){$('lvlUpIco').textContent=c.i;$('lvlUpName').textContent=tr('\u00ab ')+tr(c.t)+tr(' \u00bb');$('lvlUp').classList.remove('hidden');
+function lvlCelebrate(c){$('lvlUpT').textContent=tr('Nouveau niveau !');$('lvlUpSend').textContent=tr('\ud83c\udfc5 Envoyer mon badge \u00e0 mes amis');$('lvlUpSend').onclick=()=>{$('lvlUp').classList.add('hidden');qsOpenWith(lvlBadgeText());track('badge-envoi')};$('lvlUpIco').textContent=c.i;$('lvlUpName').textContent=tr('\u00ab ')+tr(c.t)+tr(' \u00bb');$('lvlUp').classList.remove('hidden');
   try{confettiFx(300,2000);setTimeout(()=>confettiBurst(120),900)}catch(e){}track('niveau/'+c.n)}
 $('lvlUpClose').onclick=()=>$('lvlUp').classList.add('hidden');
 $('lvlUpSend').onclick=()=>{$('lvlUp').classList.add('hidden');qsOpenWith(lvlBadgeText());track('badge-envoi')};
 $('lvlShare').onclick=()=>{qsOpenWith(lvlBadgeText());track('badge-envoi')};
 $('lvlInvite').onclick=()=>$('inviteBtn').click();
+// --- D\u00e9fi avant la paye : 2 nouveaux amis avant le prochain versement (100 % local)
+const DEFI_GOAL=2;
+function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function renderDefi(n){let next;try{next=nextOf(cfg).d}catch(e){return}const dl=dkey(next);let D=store.get('touche-defi',null);
+  if(!D||D.dl!==dl){if(!lvlLoaded){$('defi').classList.add('hidden');return}D={dl,base:n,done:false};store.set('touche-defi',D)}
+  if(n<D.base){D.base=n;store.set('touche-defi',D)}
+  const got=Math.min(DEFI_GOAL,n-D.base),date=next.toLocaleDateString(LOCALE(),{day:'numeric',month:'long'});
+  $('defi').classList.remove('hidden');$('defi').classList.toggle('won',D.done||got>=DEFI_GOAL);
+  const dots=$('defiDots');dots.textContent='';for(let i=0;i<DEFI_GOAL;i++){const s=document.createElement('span');s.className='dd'+(i<got?' ok':'');s.textContent=i<got?'\u2705':'\u2795';dots.append(s)}
+  if(D.done||got>=DEFI_GOAL){$('defiT').textContent=tr('\ud83c\udfc6 D\u00e9fi r\u00e9ussi !');$('defiX').textContent=tr('Bravo ! Un nouveau d\u00e9fi t\u2019attend apr\u00e8s ta paye du ')+date+'.';$('defiRw').textContent='';$('defiGo').classList.add('hidden')}
+  else{$('defiT').textContent=tr('\ud83c\udfc1 D\u00e9fi avant la paye');$('defiX').textContent=tr('Invite ')+DEFI_GOAL+tr(' amis avant le ')+date+' !';$('defiRw').textContent=got+' / '+DEFI_GOAL+' \u00b7 '+tr('\ud83c\udf81 R\u00e9compense : un troph\u00e9e \ud83c\udfc6');$('defiGo').classList.remove('hidden')}
+  if(lvlLoaded&&!D.done&&got>=DEFI_GOAL){D.done=true;store.set('touche-defi',D);store.set('touche-troph',store.get('touche-troph',0)+1);defiWin()}
+  const T=store.get('touche-troph',0);$('lvlTroph').classList.toggle('hidden',!T);$('lvlTroph').textContent='\ud83c\udfc6 \u00d7 '+T+' '+(T>1?tr('d\u00e9fis r\u00e9ussis'):tr('d\u00e9fi r\u00e9ussi'))}
+function defiWin(){track('defi-reussi');const go=()=>{if(['lvlUp','quickModal','sendModal','qrModal','scanModal','recvModal','chatModal','wel','payModal','alone'].some(id=>{const e=$(id);return e&&!e.classList.contains('hidden')})){setTimeout(go,800);return}$('lvlUpT').textContent=tr('D\u00e9fi r\u00e9ussi !');$('lvlUpSend').textContent=tr('\ud83c\udfc6 Envoyer mon troph\u00e9e \u00e0 mes amis');try{fwPlay(5200)}catch(e){try{confettiFx(300,2000)}catch(x){}}
+  $('lvlUpIco').textContent='\ud83c\udfc6';$('lvlUpName').textContent=tr('Tu gagnes un troph\u00e9e');$('lvlUp').classList.remove('hidden');
+  $('lvlUpSend').onclick=()=>{$('lvlUp').classList.add('hidden');qsOpenWith(tr('\ud83c\udfc6 J\u2019ai r\u00e9ussi le d\u00e9fi \u00ab 2 amis avant la paye \u00bb sur Jour de paye ! \u00c0 toi de jouer \ud83d\ude04'));track('badge-envoi')}};setTimeout(go,600)}
+$('defiGo').onclick=()=>$('inviteBtn').click();
+// --- Rappel doux quand on est seul : apr\u00e8s 2 jours, au maximum 1 fois par semaine
+if(!store.get('touche-first',0))store.set('touche-first',Date.now());
+function aloneCheck(n){if(n>0||aloneCheck.done)return;aloneCheck.done=true;const now=Date.now();
+  if(now-store.get('touche-first',now)<2*864e5)return;if(now-store.get('touche-alone',0)<7*864e5)return;
+  setTimeout(()=>{if(friendCount()>0)return;const busy=['recvModal','chatModal','wel','quickModal','sendModal','qrModal','scanModal','lvlUp','payModal'].some(id=>{const e=$(id);return e&&!e.classList.contains('hidden')});if(busy)return;
+    store.set('touche-alone',Date.now());$('alone').classList.remove('hidden');track('rappel-seul')},2500)}
+$('aloneLater').onclick=()=>$('alone').classList.add('hidden');
+$('aloneGo').onclick=()=>{$('alone').classList.add('hidden');$('inviteBtn').click()};
+
 $('lvlMini').onclick=()=>{document.querySelector(".nav button[data-panel='levelPanel']").click();window.scrollTo({top:0,behavior:'smooth'})};
 renderLevel();
 
